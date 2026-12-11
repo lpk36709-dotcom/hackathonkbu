@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBU Smart Coin Exchange Kiosk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', 'Noto Sans Myanmar', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .kbu-gradient {
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 55%, #fb923c 100%);
+    }
+    .kiosk-bg {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(234, 88, 12, 0.10) 0px, transparent 50%);
+    }
+    .logo-crisp {
+      image-rendering: -webkit-optimize-contrast;
+      mix-blend-mode: multiply;
+    }
+    .touch-btn {
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .touch-btn:active {
+      transform: scale(0.96);
+    }
+    .slide-fade {
+      animation: fadeEffect 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeEffect {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      border: 2px solid #f97316;
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+    .animate-bounce-down {
+      animation: bounceDown 1.3s infinite ease-in-out;
+    }
+    @keyframes successPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-success-pop {
+      animation: successPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="kiosk-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- ========================================================================= -->
+  <!-- KIOSK HEADER BAR: แถบหัวจอตู้บริการอัตโนมัติ                            -->
+  <!-- ========================================================================= -->
+  <header class="bg-white/95 backdrop-blur-md border-b-2 border-orange-100 shadow-xs sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- ฝั่งซ้าย: โลโก้ KBU ใหญ่คมชัด ไร้กรอบ + ชื่อตู้ -->
+      <div onclick="finishAndGoHome()" class="flex items-center gap-4 cursor-pointer group">
+        <img src="logo-KBU.webp"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          alt="Kasem Bundit University"
+          class="h-14 sm:h-16 w-auto object-contain logo-crisp transition-transform group-hover:scale-[1.02]" />
+        <div class="hidden text-2xl font-black text-orange-600">KBU</div>
+
+        <div class="h-10 w-[2px] bg-orange-200 rounded-full hidden sm:block"></div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span data-i18n="brandTitle" class="text-lg sm:text-2xl font-black tracking-tight text-slate-900">
+              เครื่องแลกเหรียญอัตโนมัติ
+            </span>
+            <span class="hidden md:inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              ONLINE
+            </span>
+          </div>
+          <p class="text-xs font-semibold text-orange-600 tracking-wide">
+            KBU SMART COIN EXCHANGE KIOSK · <span id="live-clock" class="text-slate-500 font-medium">--:--:--</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- ฝั่งขวา: ปุ่มเปลี่ยนภาษาขนาดใหญ่กดง่าย + ปุ่มหน้าหลัก -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner">
+          <button onclick="setLanguage('th')" id="lang-th" class="touch-btn px-3.5 py-2 rounded-xl bg-orange-500 text-white text-xs sm:text-sm font-bold shadow-xs">ไทย</button>
+          <button onclick="setLanguage('en')" id="lang-en" class="touch-btn px-3.5 py-2 rounded-xl text-slate-600 hover:text-orange-600 text-xs sm:text-sm font-bold">EN</button>
+          <button onclick="setLanguage('my')" id="lang-my" class="touch-btn px-3.5 py-2 rounded-xl text-slate-600 hover:text-orange-600 text-xs sm:text-sm font-bold">မြန်မာ</button>
+        </div>
+
+        <button id="nav-home-btn" onclick="finishAndGoHome()"
+          class="hidden touch-btn bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-sm inline-flex items-center gap-2">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span data-i18n="navBackHome">หน้าหลัก</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- หน้าที่ 1: KIOSK ATTRACT SCREEN (หน้าจอหลักของตู้ก่อนเริ่มใช้งาน)        -->
+  <!-- ========================================================================= -->
+  <main id="page-home" class="flex-1 flex items-center py-5 sm:py-6">
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- ฝั่งซ้าย (7 คอลัมน์): บอร์ดข่าวสารประชาสัมพันธ์ KBU ขนาดใหญ่ -->
+      <div class="lg:col-span-7 flex flex-col">
+        <div class="bg-white rounded-3xl p-4 shadow-lg border border-orange-100/90 flex-1 flex flex-col justify-between">
+          <!-- หัวข้อบอร์ดข่าวสาร -->
+          <div class="flex items-center justify-between px-1 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h2 data-i18n="newsHeader" class="text-sm sm:text-base font-extrabold text-slate-800 leading-tight">
+                  ข่าวสารประชาสัมพันธ์ มหาวิทยาลัยเกษมบัณฑิต
+                </h2>
+                <p class="text-[11px] text-slate-400">Kasem Bundit University Announcements</p>
+              </div>
+            </div>
+            <span id="slide-counter" class="text-xs font-extrabold text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1 rounded-full">
+              1 / 5
+            </span>
+          </div>
+
+          <!-- กรอบสไลด์ภาพข่าวสารขนาดใหญ่ -->
+          <div class="relative rounded-2xl overflow-hidden bg-slate-900 h-[340px] sm:h-[460px] w-full shadow-inner">
+            <div id="slider-container" class="w-full h-full relative">
+              <div class="slide-item w-full h-full flex items-center justify-center bg-blue-950">
+                <img src="ข่าวสาร.webp" alt="KBU News 1" class="w-full h-full object-contain" />
+              </div>
+              <div class="slide-item hidden w-full h-full flex items-center justify-center bg-sky-50">
+                <img src="ข่าวสาร2.webp" alt="KBU News 2" class="w-full h-full object-contain" />
+              </div>
+              <div class="slide-item hidden w-full h-full flex items-center justify-center bg-purple-950">
+                <img src="ข่าวสาร3.webp" alt="KBU News 3" class="w-full h-full object-contain" />
+              </div>
+              <div class="slide-item hidden w-full h-full flex items-center justify-center bg-orange-500">
+                <img src="ข่าวสาร4.webp" alt="KBU News 4" class="w-full h-full object-contain" />
+              </div>
+              <div class="slide-item hidden w-full h-full flex items-center justify-center bg-neutral-700">
+                <img src="ข่าวสาร5.webp" alt="KBU News 5" class="w-full h-full object-contain" />
+              </div>
+            </div>
+
+            <!-- ปุ่มเลื่อนซ้าย-ขวาแบบสัมผัส -->
+            <button onclick="changeSlide(-1)"
+              class="touch-btn absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-2xl bg-white/90 hover:bg-white text-slate-800 shadow-lg flex items-center justify-center">
+              <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <button onclick="changeSlide(1)"
+              class="touch-btn absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-2xl bg-white/90 hover:bg-white text-slate-800 shadow-lg flex items-center justify-center">
+              <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+
+            <!-- จุดบอกตำแหน่งสไลด์ -->
+            <div class="absolute bottom-3 inset-x-0 flex justify-center gap-2 bg-black/40 backdrop-blur-xs w-fit mx-auto px-3.5 py-1.5 rounded-full">
+              <button onclick="goToSlide(0)" class="dot-btn w-6 h-2 rounded-full bg-orange-500 transition-all"></button>
+              <button onclick="goToSlide(1)" class="dot-btn w-2 h-2 rounded-full bg-white/80 transition-all"></button>
+              <button onclick="goToSlide(2)" class="dot-btn w-2 h-2 rounded-full bg-white/80 transition-all"></button>
+              <button onclick="goToSlide(3)" class="dot-btn w-2 h-2 rounded-full bg-white/80 transition-all"></button>
+              <button onclick="goToSlide(4)" class="dot-btn w-2 h-2 rounded-full bg-white/80 transition-all"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ฝั่งขวา (5 คอลัมน์): แผงต้อนรับและปุ่มสัมผัสเริ่มใช้งานตู้แลกเหรียญ -->
+      <div class="lg:col-span-5 flex flex-col justify-between bg-white rounded-3xl p-6 sm:p-7 shadow-xl border border-orange-100 space-y-6">
+        
+        <div class="space-y-3 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold px-3.5 py-1.5 rounded-full">
+            <i data-lucide="sparkles" class="w-4 h-4 text-orange-500"></i>
+            <span data-i18n="heroBadge">บริการ 24 ชม. · สูงสุด 100 บาท/ครั้ง</span>
+          </div>
+
+          <h1 data-i18n="heroTitle" class="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
+            แลกเหรียญอัตโนมัติ<br><span class="text-orange-600">สแกนปุ๊บ จ่ายเหรียญปั๊บ</span>
+          </h1>
+
+          <p data-i18n="heroDesc" class="text-sm text-slate-600 leading-relaxed">
+            รองรับการ <strong>สแกน PromptPay QR (ไม่ต้องแนบสลิป)</strong> และ <strong>เงินสด</strong> ระบบตรวจสอบยอดเงินเข้าทันทีเหมือนตู้ ATM
+          </p>
+        </div>
+
+        <!-- การ์ดแสดงเหรียญคงเหลือในตู้แบบเรียลไทม์ -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span class="inline-flex items-center gap-1.5">
+              <i data-lucide="coins" class="w-4 h-4 text-orange-500"></i>
+              <span data-i18n="stockTitle">เหรียญพร้อมจ่ายในตู้ขณะนี้</span>
+            </span>
+            <span class="text-emerald-600 font-extrabold">● READY</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-orange-200 flex items-center justify-between shadow-2xs">
+              <div>
+                <span data-i18n="coin10Label" class="text-xs font-bold text-slate-500 block">เหรียญ 10 บาท</span>
+                <span id="home-stock-10" class="text-2xl font-black text-orange-600">50</span>
+                <span data-i18n="coinUnit" class="text-[11px] font-semibold text-slate-400">เหรียญ</span>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-orange-100 text-orange-600 font-black flex items-center justify-center text-sm border-2 border-orange-300">
+                10฿
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between shadow-2xs">
+              <div>
+                <span data-i18n="coin5Label" class="text-xs font-bold text-slate-500 block">เหรียญ 5 บาท</span>
+                <span id="home-stock-5" class="text-2xl font-black text-slate-800">40</span>
+                <span data-i18n="coinUnit" class="text-[11px] font-semibold text-slate-400">เหรียญ</span>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-700 font-black flex items-center justify-center text-sm border-2 border-slate-300">
+                5฿
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- จุดเด่น 3 ช่อง -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-orange-50/60 p-3 rounded-2xl border border-orange-100">
+            <i data-lucide="qr-code" class="w-5 h-5 text-orange-600 mx-auto mb-1"></i>
+            <p class="text-xs font-extrabold text-slate-800">PromptPay</p>
+            <p data-i18n="statCoins" class="text-[10px] text-slate-500">ไม่ต้องแนบสลิป</p>
+          </div>
+          <div class="bg-orange-50/60 p-3 rounded-2xl border border-orange-100">
+            <i data-lucide="banknote" class="w-5 h-5 text-orange-600 mx-auto mb-1"></i>
+            <p class="text-xs font-extrabold text-slate-800">10 - 100฿</p>
+            <p data-i18n="statLimit" class="text-[10px] text-slate-500">รับธนบัตร/สแกน</p>
+          </div>
+          <div class="bg-orange-50/60 p-3 rounded-2xl border border-orange-100">
+            <i data-lucide="zap" class="w-5 h-5 text-orange-600 mx-auto mb-1"></i>
+            <p class="text-xs font-extrabold text-slate-800">Instant</p>
+            <p data-i18n="statPay" class="text-[10px] text-slate-500">จ่ายเหรียญทันที</p>
+          </div>
+        </div>
+
+        <!-- ปุ่มสัมผัสขนาดใหญ่สำหรับกดเริ่มใช้งานตู้ -->
+        <button onclick="switchPage('app')"
+          class="relative pulse-ring touch-btn w-full kbu-gradient hover:opacity-95 text-white font-black text-lg sm:text-xl py-5 px-6 rounded-2xl shadow-xl shadow-orange-500/30 flex items-center justify-center gap-3">
+          <i data-lucide="hand-metal" class="w-6 h-6"></i>
+          <span data-i18n="heroBtn">แตะเพื่อเริ่มแลกเหรียญ</span>
+          <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- หน้าที่ 2: KIOSK TRANSACTION SCREEN (หน้าจอทำรายการ 3 ขั้นตอนเต็มจอ)      -->
+  <!-- ========================================================================= -->
+  <main id="page-app" class="hidden flex-1 flex flex-col justify-center py-5">
+    <div class="max-w-3xl w-full mx-auto px-4 space-y-4">
+
+      <!-- แถบ Stepper บอกขั้นตอน 1 -> 2 -> 3 บนหน้าจอตู้ -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-orange-100 flex items-center justify-between gap-2">
+        <!-- ขั้นที่ 1 -->
+        <div id="stepper-1" class="flex items-center gap-2 text-orange-600 font-extrabold text-xs sm:text-sm">
+          <span id="stepper-1-badge" class="w-7 h-7 rounded-full bg-orange-500 text-white flex items-center justify-center text-xs font-black">1</span>
+          <span data-i18n="stepper1">เลือกรายการ</span>
+        </div>
+
+        <!-- เส้นเชื่อม 1 -> 2 -->
+        <div class="flex-1 h-[3px] bg-slate-200 rounded-full mx-1 overflow-hidden">
+          <div id="stepper-line-1" class="h-full bg-orange-500 w-0 transition-all duration-300"></div>
+        </div>
+
+        <!-- ขั้นที่ 2 -->
+        <div id="stepper-2" class="flex items-center gap-2 text-slate-400 font-bold text-xs sm:text-sm">
+          <span id="stepper-2-badge" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black">2</span>
+          <span data-i18n="stepper2">ชำระเงิน</span>
+        </div>
+
+        <!-- เส้นเชื่อม 2 -> 3 -->
+        <div class="flex-1 h-[3px] bg-slate-200 rounded-full mx-1 overflow-hidden">
+          <div id="stepper-line-2" class="h-full bg-emerald-500 w-0 transition-all duration-300"></div>
+        </div>
+
+        <!-- ขั้นที่ 3 -->
+        <div id="stepper-3" class="flex items-center gap-2 text-slate-400 font-bold text-xs sm:text-sm">
+          <span id="stepper-3-badge" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black">3</span>
+          <span data-i18n="stepper3">รับเหรียญ</span>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- STEP 1 WINDOW: หน้าจอเลือกชนิดเหรียญ + จำนวนเงิน + ช่องทางชำระเงิน     -->
+      <!-- ===================================================================== -->
+      <div id="step-1-window" class="grid md:grid-cols-12 gap-4 slide-fade">
+        
+        <!-- ฝั่งซ้าย (7 คอลัมน์): ปุ่มกดเลือกชนิดเหรียญและจำนวนเงิน -->
+        <div class="md:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-orange-100 space-y-5">
+          
+          <!-- 1. เลือกชนิดเหรียญ -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label data-i18n="selectCoinLabel" class="text-sm font-extrabold text-slate-800">1. เลือกชนิดเหรียญที่ต้องการ</label>
+              <span class="text-[11px] font-semibold text-slate-400">
+                10฿ (<span id="stock-10">50</span>) · 5฿ (<span id="stock-5">40</span>)
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="selectCoinType(10)" id="btn-coin-10"
+                class="touch-btn border-2 border-orange-500 bg-orange-50 text-orange-700 font-extrabold py-3.5 px-3 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-2xs">
+                <span class="w-8 h-8 rounded-full bg-orange-500 text-white font-black text-xs flex items-center justify-center">10฿</span>
+                <span data-i18n="coin10Btn">เหรียญ 10 บาท</span>
+              </button>
+              <button type="button" onclick="selectCoinType(5)" id="btn-coin-5"
+                class="touch-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-3.5 px-3 rounded-2xl text-sm sm:text-base hover:border-orange-300 flex items-center justify-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">5฿</span>
+                <span data-i18n="coin5Btn">เหรียญ 5 บาท</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. เลือกจำนวนเงิน (ปุ่มสัมผัสขนาดใหญ่ 10 - 100 บาท) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label data-i18n="selectAmtLabel" class="text-sm font-extrabold text-slate-800">2. เลือกจำนวนเงิน (บาท)</label>
+              <span data-i18n="maxLimitBadge" class="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-lg">สูงสุด 100 บาท</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2.5">
+              <button type="button" onclick="setAmount(10)" data-amt="10" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">10</button>
+              <button type="button" onclick="setAmount(20)" data-amt="20" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">20</button>
+              <button type="button" onclick="setAmount(30)" data-amt="30" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">30</button>
+              <button type="button" onclick="setAmount(40)" data-amt="40" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-base font-black shadow-2xs">40</button>
+              <button type="button" onclick="setAmount(50)" data-amt="50" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">50</button>
+              <button type="button" onclick="setAmount(60)" data-amt="60" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">60</button>
+              <button type="button" onclick="setAmount(70)" data-amt="70" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">70</button>
+              <button type="button" onclick="setAmount(80)" data-amt="80" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">80</button>
+              <button type="button" onclick="setAmount(90)" data-amt="90" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">90</button>
+              <button type="button" onclick="setAmount(100)" data-amt="100" class="amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400">100</button>
+            </div>
+          </div>
+
+          <!-- 3. เลือกช่องทางชำระเงิน -->
+          <div>
+            <label data-i18n="selectPayLabel" class="block text-sm font-extrabold text-slate-800 mb-2">3. เลือกวิธีชำระเงิน</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="selectPayment('scan')" id="btn-pay-scan"
+                class="touch-btn border-2 border-orange-500 bg-orange-50 text-orange-700 font-extrabold py-3.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xs">
+                <i data-lucide="qr-code" class="w-5 h-5"></i>
+                <span data-i18n="payScanBtn">สแกน QR</span>
+              </button>
+              <button type="button" onclick="selectPayment('cash')" id="btn-pay-cash"
+                class="touch-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-3.5 rounded-2xl text-sm sm:text-base hover:border-orange-300 flex items-center justify-center gap-2">
+                <i data-lucide="banknote" class="w-5 h-5"></i>
+                <span data-i18n="payCashBtn">เงินสด</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา (5 คอลัมน์): หน้าจอสรุปรายการ (Kiosk Summary Panel) -->
+        <div class="md:col-span-5 bg-slate-900 text-white rounded-3xl p-6 shadow-xl flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <span data-i18n="summaryHeader" class="text-xs font-bold uppercase tracking-wider text-orange-400">สรุปรายการแลกเหรียญ</span>
+              <span class="text-xs text-slate-400">KBU KIOSK</span>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between items-center">
+                <span data-i18n="sumCoinTypeLabel" class="text-slate-400">ชนิดเหรียญ:</span>
+                <span id="sum-coin-type" class="font-bold text-white">เหรียญ 10 บาท</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span data-i18n="sumPayMethodLabel" class="text-slate-400">วิธีชำระเงิน:</span>
+                <span id="sum-pay-method" class="font-bold text-orange-400">สแกน QR</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span data-i18n="sumTotalPayLabel" class="text-slate-400">ยอดชำระ:</span>
+                <span class="text-xl font-black text-white"><span id="sum-amount">40</span> <span data-i18n="bahtUnit" class="text-xs font-normal text-slate-400">บาท</span></span>
+              </div>
+            </div>
+
+            <!-- กล่องแสดงจำนวนเหรียญที่จะได้รับ -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 text-center space-y-1 mt-2">
+              <span data-i18n="receiveLabel" class="text-xs text-slate-400 block">จำนวนเหรียญที่ท่านจะได้รับ</span>
+              <div id="coin-receive-text" class="text-3xl sm:text-4xl font-black text-orange-400 tracking-tight">
+                4 เหรียญ
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <button type="button" onclick="goToPaymentWindow()"
+              class="touch-btn w-full kbu-gradient hover:opacity-95 text-white font-black py-4 px-5 rounded-2xl shadow-lg shadow-orange-500/30 text-base flex items-center justify-center gap-2">
+              <span data-i18n="nextToPayBtn">ยืนยันและชำระเงิน</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+
+            <button type="button" onclick="finishAndGoHome()"
+              class="touch-btn w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="x" class="w-4 h-4"></i>
+              <span data-i18n="cancelBtn">ยกเลิกรายการ</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- STEP 2 WINDOW: หน้าต่างชำระเงิน (QR Code เฉพาะตัวคิวอาร์โค้ด / เงินสด) -->
+      <!-- ===================================================================== -->
+      <div id="step-2-window" class="hidden max-w-lg mx-auto bg-white rounded-3xl p-6 shadow-xl border-2 border-orange-200 space-y-5 slide-fade">
+        
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <button type="button" onclick="backToStep1()"
+            class="touch-btn inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 hover:text-orange-600 bg-slate-100 px-3.5 py-2 rounded-xl">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span data-i18n="editOrderBtn">ย้อนกลับ / แก้ไข</span>
+          </button>
+          <span class="text-xs font-extrabold text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1 rounded-xl">
+            Ref: <span id="tx-ref">KBU-8492</span>
+          </span>
+        </div>
+
+        <!-- สรุปยอดชำระด้านบน -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <span data-i18n="summaryLabel" class="text-[11px] text-slate-400 block">รายการที่เลือก</span>
+            <strong id="summary-detail" class="text-sm sm:text-base font-extrabold text-white">เหรียญ 10 บาท × 4 เหรียญ</strong>
+          </div>
+          <div class="text-right">
+            <span data-i18n="scanPrompt" class="text-[11px] text-orange-400 block">ยอดที่ต้องชำระ</span>
+            <span class="text-2xl font-black text-orange-400"><span id="pay-window-amount">40</span> <span data-i18n="bahtUnit" class="text-xs text-white">บาท</span></span>
+          </div>
+        </div>
+
+        <!-- หน้าต่างย่อย A: สแกน QR Code (เฉพาะสัญลักษณ์ PromptPay และตัว QR Code) -->
+        <div id="payment-box-scan" class="text-center space-y-4">
+          <div class="max-w-[240px] mx-auto rounded-2xl border-2 border-orange-300 bg-white overflow-hidden shadow-md">
+            <img id="qr-image" src="promptpay-qr.jpg"
+              alt="PromptPay QR"
+              class="w-full h-auto -mt-[15%] -mb-[45%] block" />
+          </div>
+
+          <div id="auto-status-box" class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5 flex items-center justify-center gap-3 text-orange-700">
+            <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-orange-600 shrink-0"></i>
+            <span data-i18n="waitingPaymentText" class="text-xs sm:text-sm font-bold">
+              สแกน QR เพื่อโอนเงิน ระบบกำลังตรวจสอบยอดอัตโนมัติ...
+            </span>
+          </div>
+
+          <!-- ปุ่มจำลองสำหรับทดสอบ/พรีเซนต์ -->
+          <button type="button" onclick="simulateAutoPaymentSuccess()"
+            class="touch-btn w-full bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+            <span data-i18n="simulateScanBtn">จำลอง: สแกนจ่ายสำเร็จ (ระบบเช็กอัตโนมัติ)</span>
+          </button>
+        </div>
+
+        <!-- หน้าต่างย่อย B: เงินสด -->
+        <div id="payment-box-cash" class="hidden bg-orange-50/70 border border-orange-200 rounded-2xl p-6 text-center space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20">
+            <i data-lucide="banknote" class="w-8 h-8"></i>
+          </div>
+          <div class="space-y-1">
+            <p data-i18n="cashInstructionTitle" class="text-base font-extrabold text-slate-800">กรุณาสอดธนบัตรที่ช่องรับเงินสด</p>
+            <p class="text-sm text-slate-600">
+              <span data-i18n="cashAmountText">จำนวนเงินที่ต้องใส่:</span>
+              <span id="cash-amount" class="font-black text-orange-600 text-xl mx-1">40</span>
+              <span data-i18n="bahtUnit">บาท</span>
+            </p>
+          </div>
+
+          <button type="button" onclick="simulateAutoPaymentSuccess()"
+            class="touch-btn w-full kbu-gradient hover:opacity-95 text-white font-black py-4 rounded-2xl shadow-lg shadow-orange-500/25 text-base flex items-center justify-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span data-i18n="confirmCashBtn">ยืนยันการใส่เงินสดเรียบร้อย</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- STEP 3 WINDOW: หน้าจอขอบคุณที่ใช้บริการ (แสดงเต็มรูปแบบหลังแลกสำเร็จ)  -->
+      <!-- ===================================================================== -->
+      <div id="step-3-window" class="hidden max-w-xl mx-auto bg-white rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden slide-fade">
+        
+        <!-- แถบหัวข้อสีเขียวแสดงสถานะจ่ายเหรียญสำเร็จ -->
+        <div class="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 text-white px-6 py-7 text-center relative overflow-hidden">
+          <div class="relative z-10 space-y-2.5">
+            <div class="w-20 h-20 mx-auto rounded-full bg-white text-emerald-600 flex items-center justify-center shadow-lg animate-success-pop">
+              <i data-lucide="check-circle-2" class="w-12 h-12 stroke-[2.5]"></i>
+            </div>
+            <span data-i18n="dispenseBadge" class="inline-block bg-white/20 backdrop-blur-xs text-white text-xs font-extrabold px-3.5 py-1 rounded-full tracking-wide">
+              จ่ายเหรียญสำเร็จเรียบร้อย
+            </span>
+            <h2 data-i18n="thankYouTitle" class="text-2xl sm:text-3xl font-black tracking-tight">
+              ขอบคุณที่ใช้บริการ
+            </h2>
+            <p data-i18n="thankYouSub" class="text-xs sm:text-sm text-emerald-50 font-medium">
+              มหาวิทยาลัยเกษมบัณฑิต ยินดีให้บริการครับ
+            </p>
+          </div>
+        </div>
+
+        <!-- รายละเอียดใบเสร็จสรุปรายการ & จุดรับเหรียญ -->
+        <div class="p-6 sm:p-7 space-y-5">
+          
+          <!-- กล่องแจ้งเตือนจุดรับเหรียญด้านล่าง -->
+          <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-500/25">
+                <i data-lucide="arrow-down-circle" class="w-7 h-7 animate-bounce-down"></i>
+              </div>
+              <div>
+                <p data-i18n="collectTitle" class="text-sm sm:text-base font-black text-slate-900">
+                  กรุณารับเหรียญที่ช่องรับด้านล่าง
+                </p>
+                <p id="thankyou-coin-detail" class="text-xs sm:text-sm font-bold text-orange-600">
+                  เหรียญ 10 บาท จำนวน 4 เหรียญ
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0 bg-white px-3.5 py-2 rounded-xl border border-orange-200 shadow-2xs">
+              <span id="thankyou-coin-count" class="text-2xl font-black text-orange-600 block leading-none">4</span>
+              <span data-i18n="coinUnit" class="text-[11px] font-bold text-slate-500">เหรียญ</span>
+            </div>
+          </div>
+
+          <!-- ตารางสรุปข้อมูลธุรกรรม -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5 text-xs sm:text-sm">
+            <div class="flex justify-between items-center">
+              <span data-i18n="receiptRefLabel" class="text-slate-500">รหัสอ้างอิง (Ref):</span>
+              <span id="thankyou-ref" class="font-extrabold text-slate-800">KBU-8492</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span data-i18n="receiptPayMethodLabel" class="text-slate-500">ช่องทางชำระเงิน:</span>
+              <span id="thankyou-method" class="font-bold text-slate-800">สแกน QR</span>
+            </div>
+            <div class="flex justify-between items-center border-t border-slate-200 pt-2.5">
+              <span data-i18n="receiptTotalLabel" class="text-slate-600 font-bold">ยอดเงินที่ชำระ:</span>
+              <span class="text-base font-black text-emerald-600">
+                <span id="thankyou-amount">40</span> <span data-i18n="bahtUnit">บาท</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- แถบ Progress Bar นับถอยหลังกลับหน้าหลักอัตโนมัติ -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span data-i18n="redirectText">หน้าจอจะกลับสู่หน้าหลักอัตโนมัติใน</span>
+              <span class="text-orange-600 font-black"><span id="countdown-sec">5</span>s</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="redirect-progress" class="h-full kbu-gradient w-full transition-all duration-1000 linear"></div>
+            </div>
+          </div>
+
+          <!-- ปุ่มกดกลับหน้าหลักทันที -->
+          <button type="button" onclick="finishAndGoHome()"
+            class="touch-btn w-full kbu-gradient hover:opacity-95 text-white font-black text-base py-4 rounded-2xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span data-i18n="okBtn">เสร็จสิ้น (กลับหน้าหลักทันที)</span>
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- KIOSK FOOTER BAR: แถบข้อมูลด้านล่างหน้าจอตู้                               -->
+  <!-- ========================================================================= -->
+  <footer class="bg-slate-900 text-slate-400 py-3 px-4 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <p data-i18n="footerTitle" class="font-bold text-slate-200">
+        เครื่องแลกเหรียญอัตโนมัติ · มหาวิทยาลัยเกษมบัณฑิต (Kasem Bundit University)
+      </p>
+      <p class="text-slate-400">
+        <span data-i18n="helpText">พบปัญหาการใช้งานติดต่อเจ้าหน้าที่:</span> <strong class="text-orange-400">02-320-2777</strong>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- ERROR MODAL (กรณีเหรียญในตู้ไม่เพียงพอ)                                    -->
+  <!-- ========================================================================= -->
+  <div id="error-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 text-center space-y-4 shadow-2xl border-t-8 border-red-500 slide-fade">
+      <div class="w-16 h-16 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+        <i data-lucide="x-circle" class="w-9 h-9"></i>
+      </div>
+      <h3 id="error-modal-title" class="text-xl font-black text-slate-900">เหรียญในตู้ไม่เพียงพอ</h3>
+      <button onclick="closeErrorModal()" class="touch-btn w-full bg-slate-800 hover:bg-slate-900 text-white text-base font-bold py-3.5 rounded-2xl">
+        ตกลง / OK
+      </button>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // นาฬิกาดิจิทัลเรียลไทม์บนหน้าจอตู้ Kiosk
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) clockEl.textContent = `${dateStr} · ${timeStr}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const translations = {
+      th: {
+        brandTitle: "เครื่องแลกเหรียญอัตโนมัติ",
+        navBackHome: "หน้าหลัก",
+        heroBadge: "บริการ 24 ชม. · สูงสุด 100 บาท/ครั้ง",
+        heroTitle: 'แลกเหรียญอัตโนมัติ<br><span class="text-orange-600">สแกนปุ๊บ จ่ายเหรียญปั๊บ</span>',
+        heroDesc: 'รองรับการ <strong>สแกน PromptPay QR (ไม่ต้องแนบสลิป)</strong> และ <strong>เงินสด</strong> ระบบตรวจสอบยอดเงินเข้าทันทีเหมือนตู้ ATM',
+        heroBtn: "แตะเพื่อเริ่มแลกเหรียญ",
+        statLimit: "รับธนบัตร/สแกน",
+        statCoins: "ไม่ต้องแนบสลิป",
+        statPay: "จ่ายเหรียญทันที",
+        newsHeader: "ข่าวสารประชาสัมพันธ์ มหาวิทยาลัยเกษมบัณฑิต",
+        stockTitle: "เหรียญพร้อมจ่ายในตู้ขณะนี้",
+        coin10Label: "เหรียญ 10 บาท",
+        coin5Label: "เหรียญ 5 บาท",
+        stepper1: "เลือกรายการ",
+        stepper2: "ชำระเงิน",
+        stepper3: "รับเหรียญ",
+        selectCoinLabel: "1. เลือกชนิดเหรียญที่ต้องการ",
+        coin10Btn: "เหรียญ 10 บาท",
+        coin5Btn: "เหรียญ 5 บาท",
+        selectAmtLabel: "2. เลือกจำนวนเงิน (บาท)",
+        maxLimitBadge: "สูงสุด 100 บาท",
+        selectPayLabel: "3. เลือกวิธีชำระเงิน",
+        payScanBtn: "สแกน QR",
+        payCashBtn: "เงินสด",
+        summaryHeader: "สรุปรายการแลกเหรียญ",
+        sumCoinTypeLabel: "ชนิดเหรียญ:",
+        sumPayMethodLabel: "วิธีชำระเงิน:",
+        sumTotalPayLabel: "ยอดชำระ:",
+        receiveLabel: "จำนวนเหรียญที่ท่านจะได้รับ",
+        nextToPayBtn: "ยืนยันและชำระเงิน",
+        cancelBtn: "ยกเลิกรายการ",
+        editOrderBtn: "ย้อนกลับ / แก้ไข",
+        summaryLabel: "รายการที่เลือก",
+        scanPrompt: "ยอดที่ต้องชำระ",
+        bahtUnit: "บาท",
+        waitingPaymentText: "สแกน QR เพื่อโอนเงิน ระบบกำลังตรวจสอบยอดอัตโนมัติ...",
+        verifyingText: "ชำระเงินสำเร็จ! กำลังจ่ายเหรียญ...",
+        simulateScanBtn: "จำลอง: สแกนจ่ายสำเร็จ (ระบบเช็กอัตโนมัติ)",
+        cashInstructionTitle: "กรุณาสอดธนบัตรที่ช่องรับเงินสด",
+        cashAmountText: "จำนวนเงินที่ต้องใส่:",
+        confirmCashBtn: "ยืนยันการใส่เงินสดเรียบร้อย",
+        dispenseBadge: "จ่ายเหรียญสำเร็จเรียบร้อย",
+        thankYouTitle: "ขอบคุณที่ใช้บริการ",
+        thankYouSub: "มหาวิทยาลัยเกษมบัณฑิต ยินดีให้บริการครับ",
+        collectTitle: "กรุณารับเหรียญที่ช่องรับด้านล่าง",
+        receiptRefLabel: "รหัสอ้างอิง (Ref):",
+        receiptPayMethodLabel: "ช่องทางชำระเงิน:",
+        receiptTotalLabel: "ยอดเงินที่ชำระ:",
+        footerTitle: "เครื่องแลกเหรียญอัตโนมัติ · มหาวิทยาลัยเกษมบัณฑิต (Kasem Bundit University)",
+        helpText: "พบปัญหาการใช้งานติดต่อเจ้าหน้าที่:",
+        okBtn: "เสร็จสิ้น (กลับหน้าหลักทันที)",
+        redirectText: "หน้าจอจะกลับสู่หน้าหลักอัตโนมัติใน",
+        coinUnit: "เหรียญ",
+        errOutOfStock: "เหรียญในตู้ไม่เพียงพอ"
+      },
+      en: {
+        brandTitle: "Smart Coin Exchange Kiosk",
+        navBackHome: "Home",
+        heroBadge: "24/7 Service · Max 100 THB / Transaction",
+        heroTitle: 'Auto Coin Exchange<br><span class="text-orange-600">Scan & Dispense Instantly</span>',
+        heroDesc: 'Supports <strong>PromptPay QR (No Slip Required)</strong> and <strong>Cash</strong> with instant ATM-style payment detection.',
+        heroBtn: "Tap to Exchange Coins",
+        statLimit: "Cash & QR Scan",
+        statCoins: "No Slip Required",
+        statPay: "Instant Dispense",
+        newsHeader: "Kasem Bundit University Announcements",
+        stockTitle: "Available Coins in Kiosk",
+        coin10Label: "10 THB Coin",
+        coin5Label: "5 THB Coin",
+        stepper1: "Select",
+        stepper2: "Payment",
+        stepper3: "Collect",
+        selectCoinLabel: "1. Select Coin Type",
+        coin10Btn: "10 THB Coin",
+        coin5Btn: "5 THB Coin",
+        selectAmtLabel: "2. Select Amount (THB)",
+        maxLimitBadge: "Max 100 THB",
+        selectPayLabel: "3. Payment Method",
+        payScanBtn: "QR Scan",
+        payCashBtn: "Cash",
+        summaryHeader: "Exchange Summary",
+        sumCoinTypeLabel: "Coin Type:",
+        sumPayMethodLabel: "Payment:",
+        sumTotalPayLabel: "Total Pay:",
+        receiveLabel: "Coins You Will Receive",
+        nextToPayBtn: "Proceed to Payment",
+        cancelBtn: "Cancel",
+        editOrderBtn: "Back / Edit",
+        summaryLabel: "Selected Order",
+        scanPrompt: "Amount Due",
+        bahtUnit: "THB",
+        waitingPaymentText: "Scan QR to pay. Waiting for automatic verification...",
+        verifyingText: "Payment verified! Dispensing coins...",
+        simulateScanBtn: "Simulate: Payment Received (Auto-Check)",
+        cashInstructionTitle: "Please insert bills into the cash acceptor",
+        cashAmountText: "Amount Due:",
+        confirmCashBtn: "Confirm Cash Inserted",
+        dispenseBadge: "COINS DISPENSED SUCCESSFULLY",
+        thankYouTitle: "Thank You for Using Our Service",
+        thankYouSub: "Kasem Bundit University is glad to serve you",
+        collectTitle: "Please collect your coins below",
+        receiptRefLabel: "Reference ID:",
+        receiptPayMethodLabel: "Payment Method:",
+        receiptTotalLabel: "Total Paid:",
+        footerTitle: "Smart Coin Exchange Kiosk · Kasem Bundit University",
+        helpText: "Need assistance? Contact staff:",
+        okBtn: "Done (Back to Home)",
+        redirectText: "Returning to home screen in",
+        coinUnit: "Coins",
+        errOutOfStock: "Not enough coins in the kiosk"
+      },
+      my: {
+        brandTitle: "အလိုအလျောက် အကြွေစေ့လဲစက်",
+        navBackHome: "ပင်မစာမျက်နှာ",
+        heroBadge: "၂၄ နာရီ ဝန်ဆောင်မှု · အများဆုံး ၁၀၀ ဘတ်",
+        heroTitle: 'အကြွေစေ့လဲစက်<br><span class="text-orange-600">စကင်န်ဖတ်ပြီး ချက်ချင်းထုတ်ယူပါ</span>',
+        heroDesc: '<strong>PromptPay QR (ပြေစာတင်ရန်မလို)</strong> နှင့် <strong>ငွေသား</strong> နှစ်မျိုးလုံးဖြင့် လွယ်ကူလျင်မြန်စွာ လဲလှယ်နိုင်ပါသည်။',
+        heroBtn: "အကြွေစေ့လဲရန် နှိပ်ပါ",
+        statLimit: "ငွေသား နှင့် QR",
+        statCoins: "ပြေစာတင်ရန်မလို",
+        statPay: "ချက်ချင်းထုတ်ပေးသည်",
+        newsHeader: "Kasem Bundit University သတင်းများ",
+        stockTitle: "စက်အတွင်းရှိ လက်ကျန်အကြွေစေ့",
+        coin10Label: "၁၀ ဘတ်စေ့",
+        coin5Label: "၅ ဘတ်စေ့",
+        stepper1: "ရွေးချယ်ပါ",
+        stepper2: "ငွေပေးချေပါ",
+        stepper3: "အကြွေစေ့ယူပါ",
+        selectCoinLabel: "၁။ အကြွေစေ့ အမျိုးအစားရွေးပါ",
+        coin10Btn: "၁၀ ဘတ်စေ့",
+        coin5Btn: "၅ ဘတ်စေ့",
+        selectAmtLabel: "၂။ ငွေပမာဏ ရွေးပါ (ဘတ်)",
+        maxLimitBadge: "အများဆုံး ၁၀၀ ဘတ်",
+        selectPayLabel: "၃။ ငွေပေးချေမှုနည်းလမ်း",
+        payScanBtn: "QR စကင်န်",
+        payCashBtn: "ငွေသား",
+        summaryHeader: "လဲလှယ်မည့်စာရင်း အကျဉ်းချုပ်",
+        sumCoinTypeLabel: "အကြွေစေ့:",
+        sumPayMethodLabel: "ငွေပေးချေမှု:",
+        sumTotalPayLabel: "ပေးချေရမည့်ငွေ:",
+        receiveLabel: "ရရှိမည့် အကြွေစေ့အရေအတွက်",
+        nextToPayBtn: "ငွေပေးချေမှုသို့ ဆက်သွားမည်",
+        cancelBtn: "ပယ်ဖျက်မည်",
+        editOrderBtn: "နောက်သို့ / ပြင်ဆင်မည်",
+        summaryLabel: "ရွေးချယ်ထားသောစာရင်း",
+        scanPrompt: "ပေးချေရမည့်ငွေ",
+        bahtUnit: "ဘတ်",
+        waitingPaymentText: "ငွေလွှဲရန် QR စကင်န်ဖတ်ပါ။ အလိုအလျောက် စစ်ဆေးနေပါသည်...",
+        verifyingText: "ငွေပေးချေမှု အောင်မြင်ပါသည်။ အကြွေစေ့ထုတ်ပေးနေပါသည်...",
+        simulateScanBtn: "စမ်းသပ်ရန်: ငွေပေးချေမှု အောင်မြင်သည်",
+        cashInstructionTitle: "ငွေစက္ကူထည့်သည့်အပေါက်တွင် ငွေထည့်ပါ",
+        cashAmountText: "ငွေပမာဏ:",
+        confirmCashBtn: "ငွေသားထည့်ပြီးကြောင်း အတည်ပြုမည်",
+        dispenseBadge: "အကြွေစေ့ထုတ်ပေးခြင်း အောင်မြင်ပါသည်",
+        thankYouTitle: "ဝန်ဆောင်မှုကို အသုံးပြုသည့်အတွက် ကျေးဇူးတင်ပါသည်",
+        thankYouSub: "Kasem Bundit University မှ ဝန်ဆောင်မှုပေးခွင့်ရသည့်အတွက် ဝမ်းမြောက်ပါသည်",
+        collectTitle: "အောက်ဘက်အပေါက်မှ အကြွေစေ့များ ထုတ်ယူပါ",
+        receiptRefLabel: "အမှတ်စဉ် (Ref):",
+        receiptPayMethodLabel: "ငွေပေးချေမှုနည်းလမ်း:",
+        receiptTotalLabel: "ပေးချေပြီးငွေ:",
+        footerTitle: "အလိုအလျောက် အကြွေစေ့လဲစက် · Kasem Bundit University",
+        helpText: "အကူအညီလိုအပ်ပါက ဆက်သွယ်ရန်:",
+        okBtn: "ပြီးဆုံးပါပြီ (ပင်မစာမျက်နှာသို့)",
+        redirectText: "ပင်မစာမျက်နှာသို့ အလိုအလျောက် ပြန်သွားပါမည် -",
+        coinUnit: "စေ့",
+        errOutOfStock: "စက်အတွင်း အကြွေစေ့ မလုံလောက်ပါ"
+      }
+    };
+
+    let currentLang = 'th';
+    let countdownTimer = null;
+    let currentRefCode = 'KBU-8492';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      ['th', 'en', 'my'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        btn.className = l === lang
+          ? 'touch-btn px-3.5 py-2 rounded-xl bg-orange-500 text-white text-xs sm:text-sm font-bold shadow-xs'
+          : 'touch-btn px-3.5 py-2 rounded-xl text-slate-600 hover:text-orange-600 text-xs sm:text-sm font-bold';
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+          el.innerHTML = translations[lang][key];
+        }
+      });
+
+      updateSummary();
+    }
+
+    function switchPage(pageName) {
+      const homePage = document.getElementById('page-home');
+      const appPage = document.getElementById('page-app');
+      const homeBtn = document.getElementById('nav-home-btn');
+
+      if (pageName === 'app') {
+        homePage.classList.add('hidden');
+        appPage.classList.remove('hidden');
+        homeBtn.classList.remove('hidden');
+        backToStep1();
+      } else {
+        appPage.classList.add('hidden');
+        homePage.classList.remove('hidden');
+        homeBtn.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    // สไลด์ข่าวสารมหาวิทยาลัยหน้าแรก (5 ข่าว)
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-item');
+    const dots = document.querySelectorAll('.dot-btn');
+    const slideCounter = document.getElementById('slide-counter');
+
+    function showSlide(index) {
+      if (index >= slides.length) currentSlide = 0;
+      else if (index < 0) currentSlide = slides.length - 1;
+      else currentSlide = index;
+
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('hidden', i !== currentSlide);
+        if (i === currentSlide) {
+          slide.classList.remove('slide-fade');
+          void slide.offsetWidth;
+          slide.classList.add('slide-fade');
+        }
+      });
+
+      dots.forEach((dot, i) => {
+        dot.className = i === currentSlide
+          ? 'dot-btn w-6 h-2 rounded-full bg-orange-500 transition-all'
+          : 'dot-btn w-2 h-2 rounded-full bg-white/80 hover:bg-white transition-all';
+      });
+
+      if (slideCounter) {
+        slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+      }
+    }
+
+    function changeSlide(step) { showSlide(currentSlide + step); }
+    function goToSlide(index) { showSlide(index); }
+
+    setInterval(() => {
+      if (!document.getElementById('page-home').classList.contains('hidden')) {
+        changeSlide(1);
+      }
+    }, 4500);
+
+    // สถานะเครื่องแลกเหรียญ
+    let state = {
+      stock10: 50,
+      stock5: 40,
+      selectedCoin: 10,
+      amount: 40,
+      paymentMethod: 'scan',
+      isProcessing: false
+    };
+
+    function updateStockUI() {
+      document.getElementById('stock-10').textContent = state.stock10;
+      document.getElementById('stock-5').textContent = state.stock5;
+      document.getElementById('home-stock-10').textContent = state.stock10;
+      document.getElementById('home-stock-5').textContent = state.stock5;
+    }
+
+    function selectCoinType(type) {
+      state.selectedCoin = type;
+      document.getElementById('btn-coin-10').className = type === 10
+        ? 'touch-btn border-2 border-orange-500 bg-orange-50 text-orange-700 font-extrabold py-3.5 px-3 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-2xs'
+        : 'touch-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-3.5 px-3 rounded-2xl text-sm sm:text-base hover:border-orange-300 flex items-center justify-center gap-2.5';
+      document.getElementById('btn-coin-5').className = type === 5
+        ? 'touch-btn border-2 border-orange-500 bg-orange-50 text-orange-700 font-extrabold py-3.5 px-3 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-2xs'
+        : 'touch-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-3.5 px-3 rounded-2xl text-sm sm:text-base hover:border-orange-300 flex items-center justify-center gap-2.5';
+      updateSummary();
+    }
+
+    function setAmount(val) {
+      if (val > 100) val = 100;
+      if (val < 10) val = 10;
+      state.amount = val;
+
+      document.querySelectorAll('.amt-btn').forEach(btn => {
+        const btnVal = parseInt(btn.getAttribute('data-amt'));
+        btn.className = btnVal === val
+          ? 'amt-btn touch-btn py-3.5 rounded-2xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-base font-black shadow-2xs'
+          : 'amt-btn touch-btn py-3.5 rounded-2xl border-2 border-slate-200 text-base font-extrabold hover:border-orange-400';
+      });
+      updateSummary();
+    }
+
+    function selectPayment(method) {
+      state.paymentMethod = method;
+      document.getElementById('btn-pay-scan').className = method === 'scan'
+        ? 'touch-btn border-2 border-orange-500 bg-orange-50 text-orange-700 font-extrabold py-3.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xs'
+        : 'touch-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-3.5 rounded-2xl text-sm sm:text-base hover:border-orange-300 flex items-center justify-center gap-2';
+      document.getElementById('btn-pay-cash').className = method === 'cash'
+        ? 'touch-btn border-2 border-orange-500 bg-orange-50 text-orange-700 font-extrabold py-3.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xs'
+        : 'touch-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-3.5 rounded-2xl text-sm sm:text-base hover:border-orange-300 flex items-center justify-center gap-2';
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const t = translations[currentLang];
+      const coinCount = Math.floor(state.amount / state.selectedCoin);
+      const coinLabel = state.selectedCoin === 10 ? t.coin10Label : t.coin5Label;
+      const payLabel = state.paymentMethod === 'scan' ? t.payScanBtn : t.payCashBtn;
+
+      document.getElementById('coin-receive-text').textContent = `${coinCount} ${t.coinUnit}`;
+      document.getElementById('sum-coin-type').textContent = coinLabel;
+      document.getElementById('sum-pay-method').textContent = payLabel;
+      document.getElementById('sum-amount').textContent = state.amount;
+
+      // อัปเดตข้อความหน้าขอบคุณด้วยหากเปลี่ยนภาษาระหว่างอยู่หน้านั้น
+      document.getElementById('thankyou-coin-detail').textContent = `${coinLabel} · ${coinCount} ${t.coinUnit}`;
+      document.getElementById('thankyou-coin-count').textContent = coinCount;
+      document.getElementById('thankyou-method').textContent = payLabel;
+    }
+
+    // อัปเดตแถบ Stepper (ขั้นที่ 1, 2, 3)
+    function updateStepperUI(step) {
+      const s1 = document.getElementById('stepper-1');
+      const s1Badge = document.getElementById('stepper-1-badge');
+      const line1 = document.getElementById('stepper-line-1');
+
+      const s2 = document.getElementById('stepper-2');
+      const s2Badge = document.getElementById('stepper-2-badge');
+      const line2 = document.getElementById('stepper-line-2');
+
+      const s3 = document.getElementById('stepper-3');
+      const s3Badge = document.getElementById('stepper-3-badge');
+
+      if (step === 1) {
+        s1.className = 'flex items-center gap-2 text-orange-600 font-extrabold text-xs sm:text-sm';
+        s1Badge.className = 'w-7 h-7 rounded-full bg-orange-500 text-white flex items-center justify-center text-xs font-black';
+        line1.style.width = '0%';
+
+        s2.className = 'flex items-center gap-2 text-slate-400 font-bold text-xs sm:text-sm';
+        s2Badge.className = 'w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black';
+        line2.style.width = '0%';
+
+        s3.className = 'flex items-center gap-2 text-slate-400 font-bold text-xs sm:text-sm';
+        s3Badge.className = 'w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black';
+      } else if (step === 2) {
+        line1.style.width = '100%';
+        s2.className = 'flex items-center gap-2 text-orange-600 font-extrabold text-xs sm:text-sm';
+        s2Badge.className = 'w-7 h-7 rounded-full bg-orange-500 text-white flex items-center justify-center text-xs font-black';
+        line2.style.width = '0%';
+
+        s3.className = 'flex items-center gap-2 text-slate-400 font-bold text-xs sm:text-sm';
+        s3Badge.className = 'w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black';
+      } else if (step === 3) {
+        line1.style.width = '100%';
+        line2.style.width = '100%';
+        s2.className = 'flex items-center gap-2 text-emerald-600 font-extrabold text-xs sm:text-sm';
+        s2Badge.className = 'w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black';
+
+        s3.className = 'flex items-center gap-2 text-emerald-600 font-extrabold text-xs sm:text-sm';
+        s3Badge.className = 'w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black';
+      }
+    }
+
+    // ไปยังหน้าต่างชำระเงิน (Step 2)
+    function goToPaymentWindow() {
+      const t = translations[currentLang];
+      const neededCoins = state.amount / state.selectedCoin;
+
+      if ((state.selectedCoin === 10 && neededCoins > state.stock10) || (state.selectedCoin === 5 && neededCoins > state.stock5)) {
+        showErrorModal(t.errOutOfStock);
+        return;
+      }
+
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      currentRefCode = `KBU-${randomNum}`;
+      document.getElementById('tx-ref').textContent = currentRefCode;
+
+      const coinLabel = state.selectedCoin === 10 ? t.coin10Label : t.coin5Label;
+      document.getElementById('summary-detail').textContent = `${coinLabel} × ${neededCoins} ${t.coinUnit}`;
+      document.getElementById('pay-window-amount').textContent = state.amount;
+      document.getElementById('cash-amount').textContent = state.amount;
+
+      document.getElementById('payment-box-scan').classList.toggle('hidden', state.paymentMethod !== 'scan');
+      document.getElementById('payment-box-cash').classList.toggle('hidden', state.paymentMethod !== 'cash');
+
+      updateStepperUI(2);
+
+      document.getElementById('step-1-window').classList.add('hidden');
+      document.getElementById('step-3-window').classList.add('hidden');
+      document.getElementById('step-2-window').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function backToStep1() {
+      clearInterval(countdownTimer);
+      updateStepperUI(1);
+      document.getElementById('step-2-window').classList.add('hidden');
+      document.getElementById('step-3-window').classList.add('hidden');
+      document.getElementById('step-1-window').classList.remove('hidden');
+    }
+
+    // ชำระเงินสำเร็จ -> จ่ายเหรียญ -> ผ่านไปยังหน้าขอบคุณที่ใช้บริการ (Step 3) -> เด้งกลับหน้าหลัก
+    function simulateAutoPaymentSuccess() {
+      if (state.isProcessing) return;
+      state.isProcessing = true;
+
+      const t = translations[currentLang];
+      const coinType = state.selectedCoin;
+      const neededCoins = state.amount / coinType;
+
+      if (state.paymentMethod === 'scan') {
+        const statusBox = document.getElementById('auto-status-box');
+        statusBox.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-center gap-3 text-emerald-700';
+        statusBox.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i><span class="text-xs sm:text-sm font-extrabold">${t.verifyingText}</span>`;
+        lucide.createIcons();
+      }
+
+      setTimeout(() => {
+        if (coinType === 10) state.stock10 -= neededCoins;
+        if (coinType === 5) state.stock5 -= neededCoins;
+        updateStockUI();
+
+        // รีเซ็ตแถบสถานะหน้าชำระเงินเผื่อรอบถัดไป
+        const statusBox = document.getElementById('auto-status-box');
+        statusBox.className = 'bg-orange-50 border border-orange-200 rounded-2xl p-3.5 flex items-center justify-center gap-3 text-orange-700';
+        statusBox.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin text-orange-600 shrink-0"></i><span class="text-xs sm:text-sm font-bold">${t.waitingPaymentText}</span>`;
+        state.isProcessing = false;
+
+        // เปลี่ยนผ่านไปยังหน้าขอบคุณที่ใช้บริการ (Step 3)
+        goToThankYouScreen(neededCoins);
+      }, 900);
+    }
+
+    function goToThankYouScreen(neededCoins) {
+      const t = translations[currentLang];
+      const coinLabel = state.selectedCoin === 10 ? t.coin10Label : t.coin5Label;
+      const payLabel = state.paymentMethod === 'scan' ? t.payScanBtn : t.payCashBtn;
+
+      document.getElementById('thankyou-coin-detail').textContent = `${coinLabel} · ${neededCoins} ${t.coinUnit}`;
+      document.getElementById('thankyou-coin-count').textContent = neededCoins;
+      document.getElementById('thankyou-ref').textContent = currentRefCode;
+      document.getElementById('thankyou-method').textContent = payLabel;
+      document.getElementById('thankyou-amount').textContent = state.amount;
+
+      updateStepperUI(3);
+
+      document.getElementById('step-1-window').classList.add('hidden');
+      document.getElementById('step-2-window').classList.add('hidden');
+      document.getElementById('step-3-window').classList.remove('hidden');
+      lucide.createIcons();
+
+      // เริ่มนับถอยหลัง 5 วินาทีพร้อมหลอด Progress Bar
+      const totalSeconds = 5;
+      let secondsLeft = totalSeconds;
+      const secEl = document.getElementById('countdown-sec');
+      const progressEl = document.getElementById('redirect-progress');
+
+      secEl.textContent = secondsLeft;
+      progressEl.style.transition = 'none';
+      progressEl.style.width = '100%';
+      void progressEl.offsetWidth;
+      progressEl.style.transition = 'width 1s linear';
+
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        secondsLeft -= 1;
+        secEl.textContent = Math.max(0, secondsLeft);
+        progressEl.style.width = `${Math.max(0, (secondsLeft / totalSeconds) * 100)}%`;
+
+        if (secondsLeft <= 0) {
+          finishAndGoHome();
+        }
+      }, 1000);
+    }
+
+    function showErrorModal(msg) {
+      document.getElementById('error-modal-title').textContent = msg;
+      document.getElementById('error-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeErrorModal() {
+      document.getElementById('error-modal').classList.add('hidden');
+    }
+
+    function finishAndGoHome() {
+      clearInterval(countdownTimer);
+      document.getElementById('error-modal').classList.add('hidden');
+      switchPage('home');
+    }
+
+    updateStockUI();
+    updateSummary();
+  </script>
+</body>
+</html>
