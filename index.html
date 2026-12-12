@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EASY WASH KBU | 3D Smart Laundry Kiosk</title>
+    <title>EASY WASH KBU | Smart Kiosk App</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@500;700&family=Prompt:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Prompt', 'Noto Sans Myanmar', sans-serif;
@@ -14,153 +14,99 @@
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
-        /* พื้นหลังโทนขาว-ส้มสะอาดตา */
-        .bg-kiosk-surface {
-            background-color: #ffffff;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(251, 146, 60, 0.08) 0px, transparent 50%),
-                linear-gradient(to right, rgba(15, 23, 42, 0.025) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(15, 23, 42, 0.025) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        /* พื้นหลังโทนสว่างสไตล์ตู้ Kiosk */
+        .kiosk-surface {
+            background: radial-gradient(circle at 50% 0%, #fff7ed 0%, #f8fafc 45%, #e2e8f0 100%);
         }
 
         /* ======================================================== */
-        /* PHOTOREALISTIC 3D WASHING MACHINE ENGINE                 */
+        /* 3D WASHING MACHINE HARDWARE ENGINE                       */
         /* ======================================================== */
         .scene-3d {
             perspective: 1600px;
         }
         .washer-unit-3d {
             transform-style: preserve-3d;
-            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
         }
-        /* มุมมอง 3D Isometric เอียงให้เห็นทั้งด้านบนและด้านข้าง */
         .mode-iso .washer-unit-3d {
-            transform: rotateY(-14deg) rotateX(6deg);
+            transform: rotateY(-12deg) rotateX(5deg);
         }
         .mode-iso .washer-unit-3d:hover {
-            transform: rotateY(-4deg) rotateX(2deg) translateY(-6px) scale(1.02);
+            transform: rotateY(-3deg) rotateX(1deg) translateY(-5px) scale(1.02);
         }
-        /* มุมมองหน้าตรง 3D */
         .mode-front .washer-unit-3d {
-            transform: rotateY(0deg) rotateX(2deg);
+            transform: rotateY(0deg) rotateX(0deg);
         }
         .mode-front .washer-unit-3d:hover {
-            transform: rotateY(0deg) rotateX(0deg) translateY(-6px) scale(1.02);
+            transform: translateY(-5px) scale(1.02);
         }
 
-        /* ตัวถังเครื่องซักผ้า 3 มิติ (Front Face) */
         .cabinet-front {
             position: relative;
-            background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 55%, #e2e8f0 100%);
-            border-radius: 22px;
+            background: linear-gradient(165deg, #ffffff 0%, #f8fafc 60%, #e2e8f0 100%);
+            border-radius: 24px;
             box-shadow: 
-                14px 16px 28px rgba(15, 23, 42, 0.14),
+                12px 14px 26px rgba(15, 23, 42, 0.12),
                 inset 0 2px 2px rgba(255, 255, 255, 1),
-                inset -4px -6px 12px rgba(148, 163, 184, 0.25);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            transform-style: preserve-3d;
+                inset -4px -5px 10px rgba(148, 163, 184, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.95);
         }
-
-        /* ฝาบนเครื่องซักผ้า 3D (Top Surface) */
         .cabinet-top {
             position: absolute;
-            top: -10px;
+            top: -9px;
             left: 8px;
-            right: -6px;
-            height: 11px;
-            background: linear-gradient(90deg, #f8fafc 0%, #e2e8f0 100%);
+            right: -5px;
+            height: 10px;
+            background: linear-gradient(90deg, #ffffff 0%, #e2e8f0 100%);
             border-radius: 14px 14px 0 0;
             transform: skewX(-42deg);
-            border-top: 1px solid #ffffff;
-            box-shadow: inset 0 1px 2px rgba(255,255,255,0.9);
-            transition: opacity 0.3s ease;
             pointer-events: none;
+            transition: opacity 0.3s;
         }
-
-        /* ผนังด้านข้างขวา 3D (Right Side Depth) */
         .cabinet-side {
             position: absolute;
             top: 4px;
-            right: -13px;
+            right: -11px;
             bottom: 8px;
-            width: 13px;
-            background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 70%, #64748b 100%);
+            width: 11px;
+            background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 75%, #64748b 100%);
             border-radius: 0 12px 12px 0;
             transform: skewY(-42deg);
-            box-shadow: inset 2px 0 4px rgba(15, 23, 42, 0.15);
-            transition: all 0.3s ease;
             pointer-events: none;
+            transition: opacity 0.3s;
         }
-        /* ร่องระบายอากาศด้านข้างตู้ */
-        .cabinet-side::before {
-            content: '';
-            position: absolute;
-            bottom: 24px;
-            left: 3px;
-            right: 3px;
-            height: 22px;
-            background: repeating-linear-gradient(
-                to bottom,
-                rgba(15, 23, 42, 0.25) 0px,
-                rgba(15, 23, 42, 0.25) 2px,
-                transparent 2px,
-                transparent 5px
-            );
+        .mode-front .cabinet-top,
+        .mode-front .cabinet-side {
+            opacity: 0;
         }
 
-        .mode-front .cabinet-top { opacity: 0.3; transform: skewX(0deg); top: -4px; height: 5px; left: 4px; right: 4px; }
-        .mode-front .cabinet-side { opacity: 0.25; transform: skewY(0deg); right: -5px; width: 5px; }
-
-        /* ขอบประตูโครเมียม 3D (Metallic Door Bezel) */
         .door-bezel-3d {
-            background: conic-gradient(
-                from 135deg,
-                #475569 0deg,
-                #94a3b8 45deg,
-                #1e293b 110deg,
-                #0f172a 180deg,
-                #64748b 250deg,
-                #cbd5e1 310deg,
-                #475569 360deg
-            );
+            background: conic-gradient(from 135deg, #475569 0deg, #94a3b8 50deg, #1e293b 120deg, #0f172a 190deg, #64748b 260deg, #cbd5e1 320deg, #475569 360deg);
             box-shadow: 
-                0 10px 20px rgba(15, 23, 42, 0.32),
-                0 2px 4px rgba(15, 23, 42, 0.2),
+                0 10px 18px rgba(15, 23, 42, 0.28),
                 inset 0 2px 3px rgba(255, 255, 255, 0.6),
                 inset 0 -3px 6px rgba(0, 0, 0, 0.8);
         }
-
-        /* กระจกถังซักเว้าลึก 3D (Deep Concave Glass Bowl) */
         .drum-glass-3d {
             background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 55%, #020617 100%);
-            box-shadow: 
-                inset 0 10px 22px rgba(0, 0, 0, 0.95),
-                inset 0 -4px 10px rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.95);
             position: relative;
             overflow: hidden;
         }
-        /* แสงสะท้อนกระจกโค้ง 3 มิติ */
         .drum-glass-3d::after {
             content: '';
             position: absolute;
-            top: 6%;
-            left: 12%;
-            width: 52%;
-            height: 26%;
-            background: linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.02) 100%);
+            top: 7%;
+            left: 14%;
+            width: 50%;
+            height: 24%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 100%);
             border-radius: 50%;
             transform: rotate(-25deg);
             pointer-events: none;
             z-index: 30;
-        }
-
-        /* ลวดลายถังซักสแตนเลสด้านใน */
-        .drum-steel-pattern {
-            background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1.5px, transparent 1.5px);
-            background-size: 10px 10px;
         }
 
         @keyframes tumble-clothes {
@@ -171,440 +117,240 @@
             0%, 100% { transform: rotate(-10deg) translateY(0px); }
             50% { transform: rotate(10deg) translateY(-4px); }
         }
-        .animate-tumble {
-            animation: tumble-clothes 2.4s linear infinite;
-        }
-        .animate-water {
-            animation: water-wave 1.8s ease-in-out infinite;
-        }
-        .fade-in {
-            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+        .animate-tumble { animation: tumble-clothes 2.2s linear infinite; }
+        .animate-water { animation: water-wave 1.6s ease-in-out infinite; }
+        .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        @keyframes popScale {
-            0% { transform: scale(0.5); opacity: 0; }
-            70% { transform: scale(1.08); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .animate-pop {
-            animation: popScale 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .kiosk-btn {
-            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .kiosk-btn:active {
-            transform: scale(0.96);
-        }
+        .kiosk-btn { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .kiosk-btn:active { transform: scale(0.95); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-kiosk-surface">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between kiosk-surface">
 
     <!-- ========================================================== -->
-    <!-- KIOSK TOP HEADER BAR (กระชับ พอดีหน้าจอเครื่อง)              -->
+    <!-- TOP KIOSK APP BAR (แถบควบคุมด้านบน กระชับ ใช้งานง่าย)        -->
     <!-- ========================================================== -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-orange-100 shadow-sm">
-        <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex justify-between items-center gap-2">
-            <!-- Brand Logo -->
-            <div onclick="navigateTo('home')" class="flex items-center space-x-2.5 cursor-pointer group shrink-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-lg shadow-md shadow-orange-500/25">
-                    EW
-                </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-black text-lg sm:text-xl tracking-tight text-slate-900">
-                            EASY WASH <span class="text-orange-500">KBU</span>
-                        </span>
-                        <span class="hidden md:inline-block text-[10px] font-extrabold bg-slate-900 text-orange-400 px-2 py-0.5 rounded-full">
-                            3D KIOSK
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block" id="kiosk-clock">11 ธ.ค. 2569 | 15:50:00</p>
-                </div>
+    <header class="bg-white/95 backdrop-blur-md border-b border-orange-100 px-4 sm:px-6 h-16 flex items-center justify-between shrink-0 shadow-sm z-30">
+        <!-- Logo -->
+        <div onclick="navigateTo('home')" class="flex items-center gap-3 cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-lg shadow-md shadow-orange-500/25">
+                EW
             </div>
-
-            <!-- Kiosk Quick Navigation & 3-Language Switcher -->
-            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
-                <button id="nav-home" onclick="navigateTo('home')" data-i18n="nav_home" class="kiosk-btn text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-orange-600 px-3.5 sm:px-4 py-2 rounded-xl shadow-sm">
-                    หน้าแรก
-                </button>
-                <button id="nav-control" onclick="navigateTo('control')" data-i18n="nav_control" class="kiosk-btn text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-orange-50 hover:text-orange-600 px-3.5 sm:px-4 py-2 rounded-xl">
-                    ตู้ซักผ้า 3D (6)
-                </button>
-
-                <!-- 3-Language Switcher (TH / EN / MM) -->
-                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-                    <button onclick="setLanguage('th')" id="lang-th" class="kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black bg-white text-orange-600 shadow-sm">TH</button>
-                    <button onclick="setLanguage('en')" id="lang-en" class="kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black text-slate-500 hover:text-slate-900">EN</button>
-                    <button onclick="setLanguage('mm')" id="lang-mm" class="kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black text-slate-500 hover:text-slate-900">MM</button>
-                </div>
-
-                <!-- Admin Gear -->
-                <button onclick="openAdminModal()" class="kiosk-btn bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-xl shadow-sm flex items-center gap-1 text-xs font-black">
-                    <span>⚙️</span>
-                    <span class="text-orange-400"><span id="header-revenue">50</span>฿</span>
-                </button>
+            <div>
+                <h1 class="font-black text-lg sm:text-xl tracking-tight text-slate-900 leading-none">
+                    EASY WASH <span class="text-orange-500">KBU</span>
+                </h1>
+                <p id="kiosk-clock" class="text-[11px] font-bold text-slate-400 mt-1">11:22 • KBU ROMKLAO</p>
             </div>
+        </div>
+
+        <!-- Page Switcher Tabs (หน้าแรก / ตู้ซักผ้า 3D) -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+            <button id="nav-home" onclick="navigateTo('home')" data-i18n="nav_home" class="kiosk-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-sm">
+                🏠 หน้าแรก
+            </button>
+            <button id="nav-control" onclick="navigateTo('control')" data-i18n="nav_control" class="kiosk-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900">
+                🧊 ตู้ซักผ้า (6)
+            </button>
+        </div>
+
+        <!-- Right: 3 Languages + Admin -->
+        <div class="flex items-center gap-2">
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button onclick="setLanguage('th')" id="lang-th" class="kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black bg-white text-orange-600 shadow-sm">TH</button>
+                <button onclick="setLanguage('en')" id="lang-en" class="kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black text-slate-500">EN</button>
+                <button onclick="setLanguage('mm')" id="lang-mm" class="kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black text-slate-500">MM</button>
+            </div>
+            <button onclick="openModal('admin-modal')" class="kiosk-btn bg-slate-900 text-orange-400 px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1 shadow-sm">
+                <span>⚙️</span>
+                <span id="header-revenue">50</span>฿
+            </button>
         </div>
     </header>
 
     <!-- ========================================================== -->
-    <!-- PAGE 1: KIOSK HOME SCREEN (หน้าหลักตู้ซักผ้า)               -->
+    <!-- PAGE 1: COMPACT KIOSK HOME SCREEN (หน้าแรกข้อมูลกระชับ)      -->
     <!-- ========================================================== -->
-    <div id="page-home" class="flex-grow fade-in">
-        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-5 space-y-6">
+    <div id="page-home" class="flex-grow flex flex-col justify-center max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-4 overflow-y-auto lg:overflow-hidden fade-in">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto">
             
-            <!-- Top Bento Grid: Kiosk Welcome + Weather AI -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                <!-- Left 7 Cols -->
-                <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 sm:p-7 border-2 border-orange-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                    <div class="absolute -right-14 -top-14 w-56 h-56 bg-orange-400/15 rounded-full blur-3xl pointer-events-none"></div>
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 px-3.5 py-1 rounded-full text-xs font-extrabold text-orange-600 mb-3">
-                            <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
-                            <span data-i18n="hero_badge">ระบบซักผ้าอัจฉริยะ 3 มิติ 24 ชม. ม.เกษมบัณฑิต • 3 ภาษา</span>
-                        </div>
-                        <h1 class="text-3xl sm:text-4xl xl:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-3">
-                            <span data-i18n="hero_title_1">ซักสะอาด รวดเร็ว</span>
-                            <span class="text-orange-500 block sm:inline"> EASY WASH KBU</span>
-                        </h1>
-                        <p data-i18n="hero_subtitle" class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed max-w-xl">
-                            เลือกตู้ซักผ้า 3 มิติแบบเรียลไทม์ รองรับสแกนจ่าย PromptPay QR Code และหยอดเหรียญ พร้อมระบบเช็กสภาพอากาศก่อนตากผ้า
-                        </p>
-                    </div>
+            <!-- LEFT 7 COLS: Hero Launchpad + Live Status + Full Alert -->
+            <div class="lg:col-span-7 bg-white rounded-[2rem] p-5 sm:p-6 border-2 border-orange-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-48 h-48 bg-orange-400/15 rounded-full blur-2xl pointer-events-none"></div>
 
-                    <div class="space-y-4 relative z-10">
-                        <button onclick="navigateTo('control')" class="kiosk-btn w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-base sm:text-lg shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2.5 group">
-                            <span data-i18n="btn_start_control">แตะเพื่อเลือกตู้ซักผ้า 3 มิติ (6 เครื่อง)</span>
-                            <span class="text-xl group-hover:translate-x-1 transition-transform">→</span>
-                        </button>
-
-                        <div class="grid grid-cols-3 gap-3">
-                            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 text-center">
-                                <span class="text-2xl font-black text-emerald-600" id="home-stat-available">4</span>
-                                <p data-i18n="stat_available" class="text-xs font-bold text-emerald-800">ว่างพร้อมใช้</p>
-                            </div>
-                            <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 text-center">
-                                <span class="text-2xl font-black text-orange-600" id="home-stat-running">1</span>
-                                <p data-i18n="stat_running" class="text-xs font-bold text-orange-800">กำลังซัก</p>
-                            </div>
-                            <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3 text-center">
-                                <span class="text-2xl font-black text-slate-800" id="home-stat-finished">1</span>
-                                <p data-i18n="stat_finished" class="text-xs font-bold text-slate-600">ซักเสร็จแล้ว</p>
-                            </div>
-                        </div>
+                <!-- Title & Badges -->
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 px-3 py-1 rounded-full text-[11px] font-extrabold text-orange-600 mb-2.5">
+                        <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
+                        <span data-i18n="hero_badge">24 ชม. • ม.เกษมบัณฑิต • 3 ภาษา</span>
                     </div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                        <span data-i18n="hero_title">ซักสะอาด รวดเร็ว</span>
+                        <span class="text-orange-500"> EASY WASH KBU</span>
+                    </h2>
+                    <p data-i18n="hero_sub" class="text-xs sm:text-sm font-semibold text-slate-500 mt-1">
+                        10 กก. (40฿) • 14 กก. (50฿) • 18 กก. (60฿) — สแกน QR / หยอดเหรียญ
+                    </p>
                 </div>
 
-                <!-- Right 5 Cols: Weather AI Card -->
-                <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-[2rem] p-6 shadow-xl flex flex-col justify-between relative overflow-hidden">
-                    <div class="relative z-10">
-                        <div class="flex justify-between items-start gap-2 mb-4">
-                            <div>
-                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400 bg-orange-500/10 border border-orange-500/20 px-2.5 py-0.5 rounded-full" data-i18n="weather_kicker">📍 วิทยาเขตร่มเกล้า • มีนบุรี</span>
-                                <h2 class="text-xl font-black mt-2" data-i18n="weather_heading">เช็กอากาศก่อนซักผ้า</h2>
-                            </div>
-                            <span class="text-3xl font-black text-orange-400 bg-white/10 px-3.5 py-1.5 rounded-2xl">34°C</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3 my-3">
-                            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-                                <p class="text-xs text-amber-300 font-bold" data-i18n="weather_rain_label">🌦️ โอกาสฝนตกวันนี้</p>
-                                <p class="text-2xl font-black mt-1">35%</p>
-                                <p class="text-[11px] text-slate-400" data-i18n="weather_rain_time">ช่วงบ่ายแก่ - เย็น</p>
-                            </div>
-                            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-                                <p class="text-xs text-sky-300 font-bold" data-i18n="weather_humid_label">💧 ความชื้นสัมพัทธ์</p>
-                                <p class="text-2xl font-black mt-1">55%</p>
-                                <p class="text-[11px] text-slate-400" data-i18n="weather_sky_desc">แดดจัดสลับเมฆ</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-orange-500/20 border border-orange-400/40 rounded-2xl p-3.5 relative z-10">
-                        <p class="text-xs sm:text-sm font-extrabold text-orange-300" data-i18n="weather_advice_title">💡 คำแนะนำ: ซักได้ แต่ควรตากในที่ร่ม</p>
-                        <p class="text-[11px] sm:text-xs text-slate-200 mt-1 leading-relaxed" data-i18n="weather_advice_desc">
-                            ช่วงกลางวันแดดดีผ้าแห้งไว แต่ช่วงเย็นมีโอกาสฝนฟ้าคะนอง 35% แนะนำให้รีบเก็บผ้าก่อน 17:00 น. หรือตากใต้หลังคา
-                        </p>
-                    </div>
+                <!-- Full Alert Banner (แสดงอัตโนมัติเมื่อเครื่องเต็มทั้ง 6 ตู้ พร้อมเวลาเสร็จเร็วสุด) -->
+                <div id="home-full-alert" class="hidden my-3 rounded-2xl p-4 bg-gradient-to-r from-rose-600 via-orange-600 to-amber-500 text-white shadow-lg">
+                    <!-- อัปเดตเนื้อหาแบบ Real-time ผ่าน JS -->
                 </div>
-            </div>
 
-            <!-- 4-Step User Guide Section -->
-            <section class="bg-gradient-to-r from-orange-50/80 via-white to-amber-50/70 rounded-[2rem] p-5 sm:p-6 border-2 border-orange-100">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-slate-900 text-orange-400 flex items-center justify-center text-xl">📖</div>
-                        <div>
-                            <span class="text-orange-500 font-extrabold text-[11px] uppercase tracking-widest">SMART GUIDE • 4 STEPS</span>
-                            <h2 data-i18n="guide_heading" class="text-lg sm:text-xl font-black text-slate-900">วิธีใช้งานเครื่องซักผ้า EASY WASH KBU</h2>
+                <!-- Live 3-Status Counters + Giant Touch CTA Button -->
+                <div class="space-y-3 relative z-10 mt-3">
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-center">
+                            <span class="text-2xl sm:text-3xl font-black text-emerald-600" id="home-stat-avail">4</span>
+                            <p data-i18n="stat_avail" class="text-xs font-extrabold text-emerald-800">ว่างพร้อมใช้</p>
+                        </div>
+                        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-2.5 text-center">
+                            <span class="text-2xl sm:text-3xl font-black text-orange-600" id="home-stat-run">1</span>
+                            <p data-i18n="stat_run" class="text-xs font-extrabold text-orange-800">กำลังซัก</p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5 text-center">
+                            <span class="text-2xl sm:text-3xl font-black text-amber-600" id="home-stat-fin">1</span>
+                            <p data-i18n="stat_fin" class="text-xs font-extrabold text-amber-800">ซักเสร็จแล้ว</p>
                         </div>
                     </div>
-                    <button onclick="openGuideModal()" class="kiosk-btn text-xs font-extrabold bg-white hover:bg-orange-500 text-orange-600 hover:text-white border border-orange-200 px-3.5 py-2 rounded-xl">
-                        <span data-i18n="guide_btn_tips">💡 ข้อควรรู้ก่อนซักผ้า</span>
+
+                    <button id="home-cta-btn" onclick="navigateTo('control')" class="kiosk-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-black text-base sm:text-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-3 group">
+                        <span id="home-cta-text" data-i18n="btn_go_wash">แตะเพื่อเลือกตู้ซักผ้า 3 มิติ</span>
+                        <span class="text-2xl group-hover:translate-x-1 transition-transform">→</span>
                     </button>
                 </div>
+            </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div class="bg-white rounded-2xl p-4 border border-orange-100 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">01</span>
-                            <span class="text-xl">🧊</span>
-                        </div>
-                        <h3 data-i18n="step1_title" class="text-sm font-black text-slate-900 mb-1">เลือกตู้ซักผ้า 3 มิติ</h3>
-                        <p data-i18n="step1_desc" class="text-xs text-slate-500 leading-relaxed">แตะเลือกตู้ที่ขึ้นไฟสีเขียว (ขนาด 10 / 14 / 18 กก.)</p>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 border border-orange-100 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">02</span>
-                            <span class="text-xl">🧺</span>
-                        </div>
-                        <h3 data-i18n="step2_title" class="text-sm font-black text-slate-900 mb-1">ใส่ผ้าและน้ำยาซัก</h3>
-                        <p data-i18n="step2_desc" class="text-xs text-slate-500 leading-relaxed">นำผ้าใส่ถัง ปิดประตูให้สนิท และเติมน้ำยาในช่องด้านบน</p>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 border border-orange-100 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">03</span>
-                            <span class="text-xl">📱</span>
-                        </div>
-                        <h3 data-i18n="step3_title" class="text-sm font-black text-slate-900 mb-1">สแกน QR / หยอดเหรียญ</h3>
-                        <p data-i18n="step3_desc" class="text-xs text-slate-500 leading-relaxed">ชำระผ่าน PromptPay QR Code หรือหยอดเหรียญ 10 บาท</p>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 border border-orange-100 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">04</span>
-                            <span class="text-xl">✨</span>
-                        </div>
-                        <h3 data-i18n="step4_title" class="text-sm font-black text-slate-900 mb-1">เริ่มซักและรับผ้า</h3>
-                        <p data-i18n="step4_desc" class="text-xs text-slate-500 leading-relaxed">เครื่องทำงานอัตโนมัติ เมื่อขึ้นสีทองให้กดนำผ้าออก</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- KBU News Section (5 ข่าว KBU) -->
-            <section class="bg-white rounded-[2rem] p-5 sm:p-6 border-2 border-orange-100">
-                <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-black text-sm">KBU</div>
-                        <div>
-                            <span class="text-orange-500 font-extrabold text-[11px] uppercase tracking-widest">Kasem Bundit University</span>
-                            <h2 data-i18n="news_heading" class="text-lg sm:text-xl font-black text-slate-900">ข่าวสารและประกาศ มหาวิทยาลัยเกษมบัณฑิต</h2>
-                        </div>
-                    </div>
-                    <span class="hidden sm:inline-block text-xs font-extrabold text-orange-600 bg-orange-50 px-3 py-1 rounded-full">5 ข่าวสารล่าสุด</span>
-                </div>
-                <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4"></div>
-            </section>
-        </div>
-    </div>
-
-    <!-- ========================================================== -->
-    <!-- PAGE 2: KIOSK 3D LAUNDRY ROOM (จัดวางพอดีหน้าจอตู้ Kiosk)    -->
-    <!-- ========================================================== -->
-    <div id="page-control" class="hidden flex-grow fade-in flex flex-col justify-center">
-        <main class="max-w-7xl mx-auto w-full px-3 sm:px-5 py-3 sm:py-4">
-            
-            <!-- Compact Kiosk Control Top Bar (แถบควบคุมด้านบนกระชับ) -->
-            <div class="flex flex-wrap justify-between items-center gap-2.5 mb-3.5 bg-white px-4 py-3 rounded-2xl border-2 border-orange-100 shadow-sm">
-                <div class="flex items-center gap-3">
-                    <button onclick="navigateTo('home')" data-i18n="btn_back_home_short" class="kiosk-btn text-xs font-extrabold text-orange-600 bg-orange-50 hover:bg-orange-100 px-3 py-2 rounded-xl">
-                        ← หน้าแรก
-                    </button>
+            <!-- RIGHT 5 COLS: Compact Weather + 4-Icon Guide + KBU News -->
+            <div class="lg:col-span-5 flex flex-col gap-3.5 justify-between">
+                
+                <!-- 1. Compact Weather Card -->
+                <div class="bg-slate-900 text-white rounded-[1.75rem] p-4 sm:p-5 shadow-md flex items-center justify-between gap-3">
                     <div>
-                        <h2 data-i18n="control_heading" class="text-lg sm:text-xl font-black text-slate-900 leading-tight">เลือกตู้ซักผ้า 3 มิติ EASY WASH KBU</h2>
-                        <p class="text-[11px] text-slate-500 hidden sm:block" data-i18n="room_hint">แตะที่ตู้ซักผ้า 3 มิติสีเขียวเพื่อเริ่มใช้งาน • รองรับ QR Code และเหรียญ</p>
+                        <span class="text-[10px] font-black text-orange-400 uppercase tracking-wider">📍 KBU ROMKLAO</span>
+                        <h3 data-i18n="w_card_title" class="text-base sm:text-lg font-black mt-0.5">อากาศวันนี้: แดดสลับฝน</h3>
+                        <p data-i18n="w_card_tip" class="text-xs text-amber-300 font-bold mt-1">💡 ซักได้ • แนะนำตากในที่ร่ม (ฝน 35%)</p>
+                    </div>
+                    <div class="text-right shrink-0 bg-white/10 px-3.5 py-2 rounded-2xl border border-white/10">
+                        <p class="text-2xl sm:text-3xl font-black text-orange-400 leading-none">34°C</p>
+                        <p class="text-[11px] font-bold text-slate-300 mt-1">🌦️ 35%</p>
                     </div>
                 </div>
 
-                <!-- Right Controls: Guide + 3D Angle Toggle + Live Status + Weather -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <!-- Quick Status Counter Pills -->
-                    <div class="hidden xl:flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-extrabold">
-                        <span class="text-emerald-600">● <span id="ctrl-stat-avail">4</span> <span data-i18n="stat_available">ว่าง</span></span>
-                        <span class="text-slate-300">|</span>
-                        <span class="text-orange-600">● <span id="ctrl-stat-run">1</span> <span data-i18n="stat_running">ซัก</span></span>
-                        <span class="text-slate-300">|</span>
-                        <span class="text-amber-600">● <span id="ctrl-stat-fin">1</span> <span data-i18n="stat_finished">เสร็จ</span></span>
+                <!-- 2. Visual 4-Step Quick Guide (กระชับด้วยไอคอน) -->
+                <div class="bg-white rounded-[1.75rem] p-4 border-2 border-orange-100 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span data-i18n="guide_short_title" class="text-xs font-black text-slate-800 uppercase tracking-wide">📖 วิธีใช้งานง่ายๆ 4 ขั้นตอน</span>
+                        <span class="text-[10px] font-bold text-orange-500">EASY GUIDE</span>
                     </div>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <div class="bg-orange-50/70 rounded-xl p-2 border border-orange-100">
+                            <div class="text-lg">1️⃣🧊</div>
+                            <p data-i18n="g1" class="text-[11px] font-black text-slate-800 mt-1">เลือกตู้เขียว</p>
+                        </div>
+                        <div class="bg-orange-50/70 rounded-xl p-2 border border-orange-100">
+                            <div class="text-lg">2️⃣🧺</div>
+                            <p data-i18n="g2" class="text-[11px] font-black text-slate-800 mt-1">ใส่ผ้า+น้ำยา</p>
+                        </div>
+                        <div class="bg-orange-50/70 rounded-xl p-2 border border-orange-100">
+                            <div class="text-lg">3️⃣📱</div>
+                            <p data-i18n="g3" class="text-[11px] font-black text-slate-800 mt-1">สแกน/เหรียญ</p>
+                        </div>
+                        <div class="bg-orange-50/70 rounded-xl p-2 border border-orange-100">
+                            <div class="text-lg">4️⃣✨</div>
+                            <p data-i18n="g4" class="text-[11px] font-black text-slate-800 mt-1">รับผ้าออก</p>
+                        </div>
+                    </div>
+                </div>
 
-                    <button onclick="openGuideModal()" class="kiosk-btn flex items-center gap-1 bg-orange-500 hover:bg-orange-600 text-white text-xs font-black px-3 py-2 rounded-xl shadow-sm">
-                        <span>📖</span>
-                        <span data-i18n="btn_quick_guide">วิธีใช้งาน</span>
-                    </button>
-
-                    <!-- 3D View Switcher -->
-                    <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-                        <button id="view-btn-iso" onclick="set3DView('iso')" class="kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-orange-400 shadow-sm">
-                            🧊 3D มุมเฉียง
-                        </button>
-                        <button id="view-btn-front" onclick="set3DView('front')" class="kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-600 hover:text-slate-900">
-                            🖥️ 3D หน้าตรง
+                <!-- 3. Compact KBU News Strip (ข่าวเด่น KBU + ปุ่มดูทั้งหมด 5 ข่าว) -->
+                <div class="bg-white rounded-[1.75rem] p-4 border-2 border-orange-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">KBU NEWS</span>
+                            <span data-i18n="news_box_title" class="text-xs font-black text-slate-800">ข่าวสารมหาวิทยาลัย</span>
+                        </div>
+                        <button onclick="openModal('news-modal')" data-i18n="btn_all_news" class="kiosk-btn text-[11px] font-black text-orange-600 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg">
+                            ดูทั้งหมด (5) →
                         </button>
                     </div>
-
-                    <div class="hidden sm:flex items-center gap-1.5 bg-slate-900 text-white text-xs font-extrabold px-3 py-2 rounded-xl">
-                        <span>🌦️ 34°C</span>
-                        <span class="text-orange-400" data-i18n="weather_pill_short">ฝน 35%</span>
+                    <!-- แสดง 2 ข่าวเด่นแบบกระชับ -->
+                    <div id="home-news-preview" class="space-y-2">
+                        <!-- Rendered by JS -->
                     </div>
                 </div>
+
             </div>
-
-            <!-- 3D Smart Laundry Room Viewport (พอดีหน้าจอ 3x2 Grid) -->
-            <div class="relative rounded-[2rem] bg-gradient-to-b from-slate-200/70 via-slate-100/80 to-slate-300/60 px-4 sm:px-7 py-5 sm:py-6 border-2 border-orange-100 shadow-inner overflow-hidden">
-                <!-- ผนังห้องซักผ้าด้านหลัง 3D -->
-                <div class="absolute inset-x-0 top-0 h-2/3 bg-gradient-to-b from-white/80 to-transparent pointer-events-none"></div>
-                <!-- เส้นขอบพื้นห้อง 3D (Floor Horizon Line) -->
-                <div class="absolute inset-x-0 bottom-14 h-px bg-slate-300/80 pointer-events-none"></div>
-
-                <!-- 6 Photorealistic 3D Washing Machines Grid (3 Columns x 2 Rows) -->
-                <div id="machines-grid" class="scene-3d mode-iso relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
-                    <!-- 3D Washer Cabinets rendered by JS -->
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- ========================================================== -->
-    <!-- PAGE 3: VIP THANK YOU SCREEN                               -->
-    <!-- ========================================================== -->
-    <div id="page-thankyou" class="hidden flex-grow flex items-center justify-center px-4 py-6 fade-in">
-        <div class="bg-white rounded-[2rem] max-w-md w-full p-7 sm:p-8 shadow-2xl border-2 border-orange-100 text-center relative overflow-hidden">
-            <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-500"></div>
-
-            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-emerald-50 border-4 border-emerald-200 flex items-center justify-center animate-pop">
-                <svg class="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                </svg>
-            </div>
-
-            <span class="inline-block bg-slate-900 text-orange-400 text-[11px] font-black px-3.5 py-1 rounded-full mb-2 tracking-widest">
-                EASY WASH KBU
-            </span>
-
-            <h2 data-i18n="ty_title" class="text-2xl font-black text-slate-900 mb-1">ขอบคุณที่ใช้บริการ!</h2>
-            <p data-i18n="ty_subtitle" class="text-xs sm:text-sm text-slate-500 mb-5">ทำรายการสำเร็จแล้ว เครื่องซักผ้ากำลังเริ่มต้นทำงานอัตโนมัติ</p>
-
-            <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-4 mb-4 text-left space-y-2.5 text-sm">
-                <div class="flex justify-between items-center border-b border-orange-200/60 pb-2">
-                    <span data-i18n="ty_machine_label" class="text-xs text-slate-600 font-semibold">เครื่องที่เลือกใช้งาน</span>
-                    <span id="ty-machine-name" class="font-black text-slate-900">เครื่องที่ 1 (10 กก.)</span>
-                </div>
-                <div class="flex justify-between items-center border-b border-orange-200/60 pb-2">
-                    <span data-i18n="ty_paid_label" class="text-xs text-slate-600 font-semibold">ยอดชำระทั้งหมด</span>
-                    <span id="ty-amount-paid" class="text-lg font-black text-orange-600">40 บาท</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span data-i18n="ty_time_label" class="text-xs text-slate-600 font-semibold">ระยะเวลาในการซัก</span>
-                    <span id="ty-duration" class="font-black text-emerald-600">35 นาที</span>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 text-white rounded-xl p-3 mb-5 text-xs flex items-center justify-center gap-2">
-                <span>🌦️</span>
-                <span data-i18n="ty_weather_note">วันนี้มีโอกาสฝนตก 35% แนะนำให้ตากผ้าในที่ร่มนะครับ</span>
-            </div>
-
-            <button onclick="finishThankYou()" class="kiosk-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black text-base shadow-lg shadow-orange-500/25 mb-2.5">
-                <span data-i18n="ty_btn_back">กลับสู่หน้าควบคุมตู้ซักผ้า 3 มิติ</span>
-            </button>
-            <p class="text-xs text-slate-400">
-                <span data-i18n="ty_auto_redirect">ระบบจะพากลับอัตโนมัติภายใน</span> <span id="ty-countdown" class="font-black text-orange-500">5</span> <span data-i18n="ty_seconds">วินาที</span>
-            </p>
-        </div>
-    </div>
-
-    <!-- Compact Footer -->
-    <footer class="bg-white border-t border-orange-100 py-2.5 text-center text-xs text-slate-500">
-        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
-            <p class="font-extrabold text-slate-800">EASY WASH <span class="text-orange-500">KBU</span></p>
-            <p><span data-i18n="footer_support">แจ้งปัญหาการใช้งาน โทร:</span> <span class="text-orange-600 font-extrabold">08X-XXX-XXXX</span></p>
-        </div>
-    </footer>
-
-    <!-- ========================================================== -->
-    <!-- USER GUIDE MODAL                                           -->
-    <!-- ========================================================== -->
-    <div id="guide-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-[2rem] max-w-lg w-full p-6 shadow-2xl border-2 border-orange-100 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center text-lg">📖</div>
-                    <h3 data-i18n="guide_heading" class="text-lg font-black text-slate-900">วิธีใช้งานเครื่องซักผ้า EASY WASH KBU</h3>
-                </div>
-                <button onclick="closeGuideModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-600 text-xl font-bold">&times;</button>
-            </div>
-
-            <div class="space-y-3 mb-4 text-xs sm:text-sm">
-                <div class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl">
-                    <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center shrink-0">1</span>
-                    <div>
-                        <h4 data-i18n="step1_title" class="font-black text-slate-900">เลือกตู้ซักผ้า 3 มิติที่ว่าง (ไฟสีเขียว)</h4>
-                        <p data-i18n="step1_desc" class="text-slate-600 text-xs mt-0.5">เลือกขนาดถัง: 10 กก. (40฿), 14 กก. (50฿) หรือ 18 กก. (60฿)</p>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl">
-                    <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center shrink-0">2</span>
-                    <div>
-                        <h4 data-i18n="step2_title" class="font-black text-slate-900">ใส่ผ้าและน้ำยาซักผ้า</h4>
-                        <p data-i18n="step2_desc" class="text-slate-600 text-xs mt-0.5">นำผ้าเข้าถัง ปิดประตูให้สนิท และเติมน้ำยาในช่องด้านซ้ายบน</p>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl">
-                    <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center shrink-0">3</span>
-                    <div>
-                        <h4 data-i18n="step3_title" class="font-black text-slate-900">สแกน QR Code / หยอดเหรียญ</h4>
-                        <p data-i18n="step3_desc" class="text-slate-600 text-xs mt-0.5">สแกน PromptPay QR ได้ทุกธนาคาร หรือหยอดเหรียญ 10 บาท</p>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl">
-                    <span class="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center shrink-0">4</span>
-                    <div>
-                        <h4 data-i18n="step4_title" class="font-black text-slate-900">เริ่มซักและรับผ้า</h4>
-                        <p data-i18n="step4_desc" class="text-slate-600 text-xs mt-0.5">เมื่อหน้าจอขึ้นสีทอง กดปุ่ม "นำผ้าออก" เพื่อปลดล็อกประตู</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 text-white rounded-2xl p-3.5 mb-4 text-xs">
-                <p data-i18n="guide_pro_title" class="font-extrabold text-orange-400 mb-1">💡 เคล็ดลับการซักผ้า</p>
-                <p data-i18n="guide_pro_desc" class="text-slate-300 leading-relaxed">• เหลือพื้นที่ด้านบนถัง 1 ฝ่ามือเพื่อให้ผ้าหมุนซักได้สะอาด • หากมีโอกาสฝนตกควรตากในที่ร่ม</p>
-            </div>
-
-            <button onclick="closeGuideModal()" data-i18n="btn_close" class="kiosk-btn w-full bg-orange-500 text-white py-3 rounded-xl font-black">เข้าใจแล้ว ปิดหน้าต่าง</button>
         </div>
     </div>
 
     <!-- ========================================================== -->
-    <!-- PAYMENT MODAL                                              -->
+    <!-- PAGE 2: 3D LAUNDRY ROOM (หน้าเลือกตู้ซักผ้า 3 มิติทั้ง 6 เครื่อง) -->
     <!-- ========================================================== -->
-    <div id="payment-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+    <div id="page-control" class="hidden flex-grow flex flex-col justify-center max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 overflow-y-auto lg:overflow-hidden fade-in">
+        
+        <!-- Control Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-white px-4 py-2.5 rounded-2xl border border-orange-100 shadow-sm">
+            <div class="flex items-center gap-2.5">
+                <button onclick="navigateTo('home')" data-i18n="btn_back" class="kiosk-btn bg-orange-50 hover:bg-orange-100 text-orange-600 font-black text-xs px-3 py-1.5 rounded-xl">
+                    ← หน้าแรก
+                </button>
+                <h2 data-i18n="ctrl_title" class="text-sm sm:text-base font-black text-slate-900">เลือกตู้ซักผ้า 3 มิติ (6 เครื่อง)</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openModal('guide-modal')" class="kiosk-btn bg-orange-500 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-sm">
+                    📖 <span data-i18n="btn_guide">วิธีใช้</span>
+                </button>
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button id="view-btn-iso" onclick="set3DView('iso')" class="kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-orange-400">
+                        🧊 3D
+                    </button>
+                    <button id="view-btn-front" onclick="set3DView('front')" class="kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-500">
+                        🖥️ 2D
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6 3D Washing Machines Grid -->
+        <div id="machines-grid" class="scene-3d mode-iso grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-5 my-auto">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL: PAYMENT (QR / หยอดเหรียญ)                            -->
+    <!-- ========================================================== -->
+    <div id="payment-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-[2rem] max-w-md w-full p-6 shadow-2xl border-2 border-orange-100">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
-                <h3 class="text-lg font-black text-slate-900" id="modal-title">EASY WASH KBU - เครื่องที่ 1</h3>
-                <button onclick="closePaymentModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-600 text-xl font-bold">&times;</button>
-            </div>
-
-            <div class="bg-orange-50 border border-orange-200 p-3.5 rounded-2xl mb-4 flex justify-between items-center">
-                <div>
-                    <p class="text-xs text-slate-600"><span data-i18n="label_capacity">ขนาดถังซัก:</span> <span id="modal-capacity" class="font-black text-slate-900">10 กก.</span></p>
-                    <p class="text-xs text-slate-600 mt-0.5"><span data-i18n="label_duration">เวลาทำงาน:</span> <span id="modal-duration" class="font-black text-slate-900">35 นาที</span></p>
+            <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-badge" class="bg-orange-500 text-white font-black text-sm px-3 py-1 rounded-xl">01</span>
+                    <div>
+                        <h3 id="modal-title" class="text-lg font-black text-slate-900 leading-none">เครื่องที่ 1</h3>
+                        <p id="modal-specs" class="text-xs font-bold text-slate-500 mt-1">10 กก. • 35 นาที</p>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <p data-i18n="label_total" class="text-[11px] text-orange-600 font-extrabold">ยอดชำระ</p>
-                    <p class="text-2xl font-black text-orange-600"><span id="modal-price">40</span> ฿</p>
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl font-black text-orange-600"><span id="modal-price">40</span>฿</span>
+                    <button onclick="closeModal('payment-modal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 text-xl font-bold">&times;</button>
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-100 p-1 rounded-xl">
-                <button id="tab-qr" onclick="switchPaymentTab('qr')" data-i18n="tab_qr" class="kiosk-btn py-2 rounded-lg font-extrabold text-xs sm:text-sm bg-white shadow text-orange-600">สแกน QR Code</button>
-                <button id="tab-coin" onclick="switchPaymentTab('coin')" data-i18n="tab_coin" class="kiosk-btn py-2 rounded-lg font-extrabold text-xs sm:text-sm text-slate-600">หยอดเหรียญ</button>
+                <button id="tab-qr" onclick="switchPaymentTab('qr')" data-i18n="tab_qr" class="kiosk-btn py-2.5 rounded-lg font-black text-xs sm:text-sm bg-white shadow text-orange-600">📱 QR Code</button>
+                <button id="tab-coin" onclick="switchPaymentTab('coin')" data-i18n="tab_coin" class="kiosk-btn py-2.5 rounded-lg font-black text-xs sm:text-sm text-slate-600">🪙 หยอดเหรียญ</button>
             </div>
 
-            <div id="view-qr" class="text-center py-1">
-                <div class="bg-white border-2 border-orange-200 rounded-2xl p-3.5 inline-block mb-3 shadow-sm">
-                    <svg class="w-32 h-32 mx-auto text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+            <div id="view-qr" class="text-center">
+                <div class="bg-white border-2 border-orange-200 rounded-2xl p-3 inline-block mb-3 shadow-sm">
+                    <svg class="w-36 h-36 mx-auto text-slate-900" viewBox="0 0 100 100" fill="currentColor">
                         <rect x="10" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
                         <rect x="17" y="17" width="11" height="11"/>
                         <rect x="65" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
@@ -618,354 +364,273 @@
                         <rect x="45" y="65" width="15" height="25"/>
                         <rect x="70" y="70" width="20" height="20"/>
                     </svg>
-                    <p class="text-[11px] text-orange-600 font-black mt-1.5">PROMPTPAY QR</p>
+                    <p class="text-[11px] text-orange-600 font-black mt-1">PROMPTPAY</p>
                 </div>
-                <p data-i18n="qr_instruction" class="text-xs text-slate-500 mb-3.5">สแกนชำระเงินผ่านแอปธนาคาร เครื่องจะเริ่มทำงานทันที</p>
-                <button onclick="confirmStartMachine()" data-i18n="btn_confirm_qr" class="kiosk-btn w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black py-3.5 rounded-xl shadow-lg shadow-orange-500/25 text-sm sm:text-base">
-                    ✅ จำลองชำระเงินสำเร็จ (เริ่มซัก)
+                <button onclick="confirmStartMachine()" data-i18n="btn_pay_done" class="kiosk-btn w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black py-4 rounded-2xl shadow-lg shadow-orange-500/25 text-base">
+                    ✅ ชำระเงินสำเร็จ (เริ่มซัก)
                 </button>
             </div>
 
-            <div id="view-coin" class="hidden text-center py-1">
-                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 mb-3.5">
-                    <p data-i18n="coin_inserted_label" class="text-xs text-orange-700 font-extrabold mb-1">ยอดเงินที่หยอดแล้ว</p>
-                    <p class="text-3xl font-black text-orange-600"><span id="inserted-coins">0</span> / <span id="target-coins">40</span> ฿</p>
+            <div id="view-coin" class="hidden text-center">
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-5 mb-4">
+                    <p class="text-4xl font-black text-orange-600"><span id="inserted-coins">0</span> / <span id="target-coins">40</span> ฿</p>
                 </div>
-                <button onclick="insertCoin(10)" data-i18n="btn_insert_coin" class="kiosk-btn w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 rounded-xl shadow-md mb-2 text-sm sm:text-base">
-                    🪙 จำลองหยอดเหรียญ 10 บาท
+                <button onclick="insertCoin(10)" data-i18n="btn_insert_coin" class="kiosk-btn w-full bg-slate-900 text-white font-black py-4 rounded-2xl shadow-md text-base">
+                    🪙 หยอดเหรียญ 10 บาท
                 </button>
-                <p data-i18n="coin_note" class="text-xs text-slate-400">รับเฉพาะเหรียญ 10 บาทเท่านั้น</p>
             </div>
         </div>
     </div>
 
-    <!-- KBU News Modal -->
-    <div id="news-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-[2rem] max-w-lg w-full overflow-hidden shadow-2xl border-2 border-orange-100">
-            <div class="relative h-52 w-full bg-slate-100">
-                <img id="news-modal-img" src="" alt="KBU News" class="w-full h-full object-cover">
-                <button onclick="closeNewsModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/70 text-white text-xl">&times;</button>
-                <span id="news-modal-tag" class="absolute bottom-3 left-4 text-xs font-extrabold bg-orange-500 text-white px-3 py-0.5 rounded-full">ข่าวประกาศ KBU</span>
+    <!-- ========================================================== -->
+    <!-- MODAL: THANK YOU POPUP                                     -->
+    <!-- ========================================================== -->
+    <div id="thankyou-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-[2rem] max-w-sm w-full p-7 text-center shadow-2xl border-2 border-orange-100">
+            <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl font-black">✓</div>
+            <h3 data-i18n="ty_title" class="text-2xl font-black text-slate-900 mb-1">ขอบคุณที่ใช้บริการ!</h3>
+            <p id="ty-summary" class="text-sm font-bold text-orange-600 mb-4">เครื่องที่ 1 • 35 นาที</p>
+            <div class="bg-slate-900 text-white rounded-xl py-2.5 px-3 text-xs font-bold mb-5">
+                🌦️ <span data-i18n="ty_rain_tip">วันนี้ฝน 35% แนะนำตากในที่ร่ม</span>
             </div>
-            <div class="p-6">
-                <p id="news-modal-date" class="text-xs font-extrabold text-orange-500 mb-1">7 ธันวาคม 2569</p>
-                <h3 id="news-modal-title" class="text-lg font-black text-slate-900 mb-2">หัวข้อข่าว</h3>
-                <p id="news-modal-content" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">รายละเอียดข่าว</p>
-                <button onclick="closeNewsModal()" data-i18n="btn_close" class="kiosk-btn w-full bg-orange-500 text-white py-3 rounded-xl font-extrabold">ปิดหน้าต่าง</button>
-            </div>
+            <button onclick="closeModal('thankyou-modal')" class="kiosk-btn w-full bg-orange-500 text-white font-black py-3.5 rounded-2xl text-base">
+                <span data-i18n="btn_ok">ตกลง</span> (<span id="ty-countdown">4</span>)
+            </button>
         </div>
     </div>
 
-    <!-- Admin Modal -->
-    <div id="admin-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-[2rem] max-w-md w-full p-6 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
-                <h3 class="text-lg font-black text-slate-900">⚙️ แผงควบคุมผู้ดูแลระบบ</h3>
-                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 text-lg">&times;</button>
+    <!-- ========================================================== -->
+    <!-- MODAL: GUIDE (คู่มือ 4 ขั้นตอน)                            -->
+    <!-- ========================================================== -->
+    <div id="guide-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-[2rem] max-w-md w-full p-6 shadow-2xl border-2 border-orange-100">
+            <div class="flex justify-between items-center mb-4">
+                <h3 data-i18n="guide_title" class="text-lg font-black text-slate-900">📖 วิธีใช้งาน 4 ขั้นตอน</h3>
+                <button onclick="closeModal('guide-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg font-bold">&times;</button>
             </div>
-            <div class="bg-orange-50 border border-orange-200 p-4 rounded-2xl mb-4 flex justify-between items-center">
-                <span class="font-extrabold text-slate-800 text-sm">รายได้สะสมทั้งหมด</span>
-                <span class="text-2xl font-black text-orange-600"><span id="admin-revenue">0</span> บาท</span>
+            <div class="grid grid-cols-2 gap-3 mb-4 text-center">
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5">
+                    <div class="text-2xl mb-1">1️⃣ 🧊</div>
+                    <p data-i18n="g1" class="font-black text-slate-900 text-xs">เลือกตู้ไฟสีเขียว</p>
+                </div>
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5">
+                    <div class="text-2xl mb-1">2️⃣ 🧺</div>
+                    <p data-i18n="g2" class="font-black text-slate-900 text-xs">ใส่ผ้า+น้ำยา</p>
+                </div>
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5">
+                    <div class="text-2xl mb-1">3️⃣ 📱</div>
+                    <p data-i18n="g3" class="font-black text-slate-900 text-xs">สแกน QR / เหรียญ</p>
+                </div>
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5">
+                    <div class="text-2xl mb-1">4️⃣ ✨</div>
+                    <p data-i18n="g4" class="font-black text-slate-900 text-xs">สีทอง = รับผ้าออก</p>
+                </div>
             </div>
-            <div class="space-y-2 mb-5">
-                <button onclick="fastForwardTime()" class="kiosk-btn w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl text-xs sm:text-sm font-extrabold">
-                    ⏩ เร่งเวลาเครื่องที่กำลังซักให้เหลือ 5 วินาที
+            <button onclick="closeModal('guide-modal')" data-i18n="btn_close" class="kiosk-btn w-full bg-slate-900 text-white py-3 rounded-xl font-black text-xs">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL: ALL 5 KBU NEWS                                      -->
+    <!-- ========================================================== -->
+    <div id="news-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-[2rem] max-w-xl w-full p-6 shadow-2xl border-2 border-orange-100 max-h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center pb-3 mb-3 border-b border-slate-100 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="bg-orange-500 text-white font-black text-xs px-2.5 py-0.5 rounded-md">KBU</span>
+                    <h3 data-i18n="news_box_title" class="text-base font-black text-slate-900">ข่าวสารมหาวิทยาลัย (5)</h3>
+                </div>
+                <button onclick="closeModal('news-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg font-bold">&times;</button>
+            </div>
+            <div id="all-news-list" class="space-y-2.5 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL: ADMIN PANEL                                         -->
+    <!-- ========================================================== -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-[2rem] max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-100">
+                <h3 class="text-base font-black text-slate-900">⚙️ แผงควบคุมผู้ดูแล</h3>
+                <button onclick="closeModal('admin-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 text-lg">&times;</button>
+            </div>
+            <div class="bg-orange-50 border border-orange-200 p-3.5 rounded-2xl mb-4 flex justify-between items-center">
+                <span class="font-bold text-slate-700 text-sm">รายได้รวม</span>
+                <span class="text-2xl font-black text-orange-600"><span id="admin-revenue">50</span> ฿</span>
+            </div>
+            <div class="space-y-2 mb-4">
+                <button onclick="simulateAllFull()" class="kiosk-btn w-full bg-rose-600 text-white py-3 rounded-xl text-xs font-black">
+                    🔴 จำลองเครื่องเต็มทั้ง 6 เครื่อง (ดูแจ้งเตือนหน้าแรก)
                 </button>
-                <button onclick="resetAllMachines()" class="kiosk-btn w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl text-xs sm:text-sm font-extrabold">
+                <button onclick="fastForwardTime()" class="kiosk-btn w-full bg-orange-500 text-white py-3 rounded-xl text-xs font-black">
+                    ⏩ เร่งเวลาเครื่องซักเหลือ 5 วินาที
+                </button>
+                <button onclick="resetAllMachines()" class="kiosk-btn w-full bg-slate-100 text-slate-700 py-3 rounded-xl text-xs font-black">
                     🔄 รีเซ็ตเครื่องทั้งหมดเป็น "ว่าง"
                 </button>
             </div>
-            <button onclick="closeAdminModal()" class="kiosk-btn w-full bg-slate-900 text-white py-3 rounded-xl font-extrabold text-sm">ปิดหน้าต่าง</button>
+            <button onclick="closeModal('admin-modal')" class="kiosk-btn w-full bg-slate-900 text-white py-3 rounded-xl font-black text-xs">ปิด</button>
         </div>
     </div>
 
     <script>
-        // ==========================================
-        // 1. ระบบแปลภาษา 3 ภาษา (TH / EN / MM)
-        // ==========================================
         let currentLang = 'th';
 
         const translations = {
             th: {
-                nav_home: "หน้าแรก",
-                nav_control: "ตู้ซักผ้า 3D (6)",
-                hero_badge: "ระบบซักผ้าอัจฉริยะ 3 มิติ 24 ชม. ม.เกษมบัณฑิต • 3 ภาษา",
-                hero_title_1: "ซักสะอาด รวดเร็ว",
-                hero_subtitle: "เลือกตู้ซักผ้า 3 มิติแบบเรียลไทม์ รองรับสแกนจ่าย PromptPay QR Code และหยอดเหรียญ พร้อมระบบเช็กสภาพอากาศก่อนตากผ้า",
-                btn_start_control: "แตะเพื่อเลือกตู้ซักผ้า 3 มิติ (6 เครื่อง)",
-                stat_available: "ว่างพร้อมใช้",
-                stat_running: "กำลังซัก",
-                stat_finished: "ซักเสร็จแล้ว",
-                weather_kicker: "📍 วิทยาเขตร่มเกล้า • มีนบุรี",
-                weather_heading: "เช็กอากาศก่อนซักผ้า",
-                weather_rain_label: "🌦️ โอกาสฝนตกวันนี้",
-                weather_rain_time: "ช่วงบ่ายแก่ - เย็น",
-                weather_humid_label: "💧 ความชื้นสัมพัทธ์",
-                weather_sky_desc: "แดดจัดสลับเมฆ",
-                weather_advice_title: "💡 คำแนะนำ: ซักได้ แต่ควรตากในที่ร่ม",
-                weather_advice_desc: "ช่วงกลางวันแดดดีผ้าแห้งไว แต่ช่วงเย็นมีโอกาสฝนฟ้าคะนอง 35% แนะนำให้รีบเก็บผ้าก่อน 17:00 น. หรือตากใต้หลังคา",
-                weather_pill_short: "ฝน 35%",
-                guide_heading: "วิธีใช้งานเครื่องซักผ้า EASY WASH KBU",
-                guide_btn_tips: "💡 ข้อควรรู้ก่อนซักผ้า",
-                btn_quick_guide: "วิธีใช้งาน",
-                step1_title: "เลือกตู้ซักผ้า 3 มิติ",
-                step1_desc: "แตะเลือกตู้ที่ขึ้นไฟสีเขียว (ขนาด 10 / 14 / 18 กก.)",
-                step2_title: "ใส่ผ้าและน้ำยาซัก",
-                step2_desc: "นำผ้าใส่ถัง ปิดประตูให้สนิท และเติมน้ำยาในช่องด้านบน",
-                step3_title: "สแกน QR / หยอดเหรียญ",
-                step3_desc: "ชำระผ่าน PromptPay QR Code หรือหยอดเหรียญ 10 บาท",
-                step4_title: "เริ่มซักและรับผ้า",
-                step4_desc: "เครื่องทำงานอัตโนมัติ เมื่อขึ้นสีทองให้กดนำผ้าออก",
-                guide_pro_title: "💡 เคล็ดลับการซักผ้า",
-                guide_pro_desc: "• เหลือพื้นที่ด้านบนถัง 1 ฝ่ามือเพื่อให้ผ้าหมุนซักได้สะอาด • หากมีโอกาสฝนตกควรตากในที่ร่ม",
-                room_hint: "แตะที่ตู้ซักผ้า 3 มิติสีเขียวเพื่อเริ่มใช้งาน • รองรับ QR Code และเหรียญ",
-                news_heading: "ข่าวสารและประกาศ มหาวิทยาลัยเกษมบัณฑิต",
-                btn_back_home_short: "← หน้าแรก",
-                control_heading: "เลือกตู้ซักผ้า 3 มิติ EASY WASH KBU",
-                footer_support: "แจ้งปัญหาการใช้งาน โทร:",
+                nav_home: "🏠 หน้าแรก",
+                nav_control: "🧊 ตู้ซักผ้า (6)",
+                hero_badge: "24 ชม. • ม.เกษมบัณฑิต • 3 ภาษา",
+                hero_title: "ซักสะอาด รวดเร็ว",
+                hero_sub: "10 กก. (40฿) • 14 กก. (50฿) • 18 กก. (60฿) — สแกน QR / หยอดเหรียญ",
+                stat_avail: "ว่างพร้อมใช้",
+                stat_run: "กำลังซัก",
+                stat_fin: "ซักเสร็จแล้ว",
+                btn_go_wash: "แตะเพื่อเลือกตู้ซักผ้า 3 มิติ",
+                btn_view_full: "ดูสถานะตู้ซักผ้าทั้ง 6 เครื่อง →",
+                full_title: "ขณะนี้เครื่องซักเต็มทั้ง 6 เครื่อง!",
+                full_next_label: "เสร็จเร็วสุด:",
+                full_done_label: "ซักเสร็จแล้ว รอรับผ้า:",
+                full_eta: "เสร็จเวลา",
+                w_card_title: "อากาศวันนี้: แดดสลับฝน",
+                w_card_tip: "💡 ซักได้ • แนะนำตากในที่ร่ม (ฝน 35%)",
+                guide_short_title: "📖 วิธีใช้งานง่ายๆ 4 ขั้นตอน",
+                g1: "เลือกตู้เขียว",
+                g2: "ใส่ผ้า+น้ำยา",
+                g3: "สแกน/เหรียญ",
+                g4: "รับผ้าออก",
+                news_box_title: "ข่าวสารมหาวิทยาลัย",
+                btn_all_news: "ดูทั้งหมด (5) →",
+                btn_back: "← หน้าแรก",
+                ctrl_title: "เลือกตู้ซักผ้า 3 มิติ (6 เครื่อง)",
+                btn_guide: "วิธีใช้",
                 machine_prefix: "เครื่องที่",
                 unit_kg: "กก.",
                 unit_min: "นาที",
-                unit_baht: "บาท",
-                label_capacity: "ขนาดถังซัก:",
-                label_duration: "เวลาทำงาน:",
-                label_total: "ยอดชำระ",
-                tab_qr: "สแกน QR Code",
-                tab_coin: "หยอดเหรียญ",
-                qr_instruction: "สแกนชำระเงินผ่านแอปธนาคาร เครื่องจะเริ่มทำงานทันที",
-                btn_confirm_qr: "✅ จำลองชำระเงินสำเร็จ (เริ่มซัก)",
-                coin_inserted_label: "ยอดเงินที่หยอดแล้ว",
-                btn_insert_coin: "🪙 จำลองหยอดเหรียญ 10 บาท",
-                coin_note: "รับเฉพาะเหรียญ 10 บาทเท่านั้น",
-                btn_use_machine: "แตะเลือกเครื่อง",
-                btn_remaining: "เหลือเวลา",
-                btn_collect: "นำผ้าออก (รีเซ็ต)",
-                btn_read_more: "อ่านข่าวฉบับเต็ม →",
-                btn_close: "ปิดหน้าต่าง",
+                btn_select: "เลือกใช้",
+                btn_collect: "นำผ้าออก",
+                tab_qr: "📱 QR Code",
+                tab_coin: "🪙 หยอดเหรียญ",
+                btn_pay_done: "✅ ชำระเงินสำเร็จ (เริ่มซัก)",
+                btn_insert_coin: "🪙 หยอดเหรียญ 10 บาท",
                 ty_title: "ขอบคุณที่ใช้บริการ!",
-                ty_subtitle: "ทำรายการสำเร็จแล้ว เครื่องซักผ้ากำลังเริ่มต้นทำงานอัตโนมัติ",
-                ty_machine_label: "เครื่องที่เลือกใช้งาน",
-                ty_paid_label: "ยอดชำระทั้งหมด",
-                ty_time_label: "ระยะเวลาในการซัก",
-                ty_weather_note: "วันนี้มีโอกาสฝนตก 35% แนะนำให้ตากผ้าในที่ร่มนะครับ",
-                ty_btn_back: "กลับสู่หน้าควบคุมตู้ซักผ้า 3 มิติ",
-                ty_auto_redirect: "ระบบจะพากลับอัตโนมัติภายใน",
-                ty_seconds: "วินาที"
+                ty_rain_tip: "วันนี้ฝน 35% แนะนำตากในที่ร่ม",
+                btn_ok: "ตกลง",
+                btn_close: "ปิดหน้าต่าง",
+                guide_title: "📖 วิธีใช้งาน 4 ขั้นตอน"
             },
             en: {
-                nav_home: "Home",
-                nav_control: "3D Washers (6)",
-                hero_badge: "3D Smart Laundry at Kasem Bundit University • 3 Languages",
-                hero_title_1: "Clean, Fast & Easy",
-                hero_subtitle: "Select your 3D washer cabinet in real time. Supports PromptPay QR Code & coins with live weather check.",
-                btn_start_control: "Tap to Enter 3D Laundry Room (6)",
-                stat_available: "Available",
-                stat_running: "Washing",
-                stat_finished: "Finished",
-                weather_kicker: "📍 Romklao Campus • Min Buri",
-                weather_heading: "Laundry Weather Check",
-                weather_rain_label: "🌦️ Rain Chance Today",
-                weather_rain_time: "Late Afternoon - Evening",
-                weather_humid_label: "💧 Humidity",
-                weather_sky_desc: "Mostly Sunny",
-                weather_advice_title: "💡 Advice: Safe to Wash, Dry Indoors",
-                weather_advice_desc: "Sunny midday helps clothes dry fast, but 35% chance of scattered storms around 5 PM. Dry under a roof.",
-                weather_pill_short: "Rain 35%",
-                guide_heading: "How to Use EASY WASH KBU",
-                guide_btn_tips: "💡 Laundry Tips",
-                btn_quick_guide: "Guide",
-                step1_title: "1. Select 3D Unit",
-                step1_desc: "Tap any green available washer cabinet (10 / 14 / 18 kg).",
-                step2_title: "2. Load & Add Soap",
-                step2_desc: "Load clothes, close door firmly, and add detergent in top tray.",
-                step3_title: "3. Pay via QR / Coin",
-                step3_desc: "Scan PromptPay QR Code or insert 10 THB coins.",
-                step4_title: "4. Wash & Collect",
-                step4_desc: "Starts automatically. Collect clothes when screen turns gold.",
-                guide_pro_title: "💡 Pro Washing Tips",
-                guide_pro_desc: "• Leave a hand-width of space at top of drum • Dry indoors when rain is forecasted.",
-                room_hint: "Tap any green 3D washing machine to start • QR & Coins supported",
-                news_heading: "Kasem Bundit University News & Announcements",
-                btn_back_home_short: "← Home",
-                control_heading: "Select 3D Washer EASY WASH KBU",
-                footer_support: "24/7 Support Call:",
+                nav_home: "🏠 Home",
+                nav_control: "🧊 Washers (6)",
+                hero_badge: "24/7 • Kasem Bundit Univ. • 3 Languages",
+                hero_title: "Clean, Fast & Easy",
+                hero_sub: "10 kg (40฿) • 14 kg (50฿) • 18 kg (60฿) — QR Code / Coins",
+                stat_avail: "Available",
+                stat_run: "Washing",
+                stat_fin: "Finished",
+                btn_go_wash: "Tap to Select 3D Washer",
+                btn_view_full: "View All 6 Washers Status →",
+                full_title: "All 6 Washing Machines Are Full!",
+                full_next_label: "Soonest Free:",
+                full_done_label: "Finished (Pickup):",
+                full_eta: "Est.",
+                w_card_title: "Weather: Sunny & Rain 35%",
+                w_card_tip: "💡 Safe to wash • Dry indoors",
+                guide_short_title: "📖 4 Simple Steps",
+                g1: "Tap Green",
+                g2: "Load & Soap",
+                g3: "QR / Coin",
+                g4: "Collect",
+                news_box_title: "KBU News & Updates",
+                btn_all_news: "All (5) →",
+                btn_back: "← Home",
+                ctrl_title: "Select 3D Washer (6 Units)",
+                btn_guide: "Guide",
                 machine_prefix: "Unit",
                 unit_kg: "kg",
                 unit_min: "mins",
-                unit_baht: "THB",
-                label_capacity: "Capacity:",
-                label_duration: "Duration:",
-                label_total: "Total Amount",
-                tab_qr: "Scan QR Code",
-                tab_coin: "Insert Coins",
-                qr_instruction: "Scan with any banking app. Machine starts automatically.",
-                btn_confirm_qr: "✅ Simulate QR Paid (Start)",
-                coin_inserted_label: "Inserted Amount",
-                btn_insert_coin: "🪙 Simulate Insert 10 THB Coin",
-                coin_note: "Accepts 10 THB coins only",
-                btn_use_machine: "Select Unit",
-                btn_remaining: "Left",
-                btn_collect: "Collect Clothes",
-                btn_read_more: "Read Full News →",
+                btn_select: "Start",
+                btn_collect: "Collect",
+                tab_qr: "📱 QR Code",
+                tab_coin: "🪙 Coins",
+                btn_pay_done: "✅ Paid (Start Wash)",
+                btn_insert_coin: "🪙 Insert 10 THB Coin",
+                ty_title: "Thank You!",
+                ty_rain_tip: "35% rain today. Dry indoors.",
+                btn_ok: "OK",
                 btn_close: "Close",
-                ty_title: "Thank You for Using Our Service!",
-                ty_subtitle: "Payment completed. Your washing machine is starting automatically.",
-                ty_machine_label: "Selected Machine",
-                ty_paid_label: "Total Paid",
-                ty_time_label: "Washing Duration",
-                ty_weather_note: "35% chance of rain today. We recommend drying clothes indoors.",
-                ty_btn_back: "Back to 3D Control Room",
-                ty_auto_redirect: "Redirecting automatically in",
-                ty_seconds: "seconds"
+                guide_title: "📖 4 Simple Steps"
             },
             mm: {
-                nav_home: "ပင်မစာမျက်နှာ",
-                nav_control: "3D စက်များ (၆)",
-                hero_badge: "၂၄ နာရီ 3D စမတ်အဝတ်လျှော်စနစ် KBU • ဘာသာစကား ၃ မျိုး",
-                hero_title_1: "သန့်ရှင်း၊ မြန်ဆန်၊ လွယ်ကူသော",
-                hero_subtitle: "3D စမတ်အဝတ်လျှော်ခန်းတွင် အားလပ်နေသော စက်ကို ရွေးချယ်ပါ။ QR Code နှင့် အကြွေစေ့ဖြင့် ငွေပေးချေနိုင်ပါသည်။",
-                btn_start_control: "3D အဝတ်လျှော်စက် ရွေးချယ်ရန် နှိပ်ပါ (၆ လုံး)",
-                stat_available: "အသုံးပြုနိုင်သည်",
-                stat_running: "လျှော်နေသည်",
-                stat_finished: "လျှော်ပြီးပါပြီ",
-                weather_kicker: "📍 ရွမ်ကလောင်နယ်မြေ • မင်းဘူရီ",
-                weather_heading: "အဝတ်မလျှော်မီ ရာသီဥတုစစ်ဆေးပါ",
-                weather_rain_label: "🌦️ ယနေ့ မိုးရွာနိုင်ခြေ",
-                weather_rain_time: "ညနေပိုင်း",
-                weather_humid_label: "💧 စိုထိုင်းဆ",
-                weather_sky_desc: "နေသာသည်",
-                weather_advice_title: "💡 အကြံပြုချက်: အဝတ်လျှော်နိုင်သည်၊ အမိုးအောက်တွင် လှန်းပါ",
-                weather_advice_desc: "နေ့လယ်ပိုင်း နေသာသော်လည်း ညနေ ၅ နာရီခန့်တွင် မိုးရွာနိုင်ခြေ ၃၅% ရှိပါသည်။ အမိုးအောက်တွင် အဝတ်လှန်းပါ။",
-                weather_pill_short: "မိုး ၃၅%",
-                guide_heading: "EASY WASH KBU အသုံးပြုနည်း လမ်းညွှန်",
-                guide_btn_tips: "💡 အကြံပြုချက်",
-                btn_quick_guide: "အသုံးပြုနည်း",
-                step1_title: "၁။ 3D စက်ရွေးချယ်ပါ",
-                step1_desc: "အစိမ်းရောင်ပြနေသော စက် (၁၀ / ၁၄ / ၁၈ ကီလို) ကို နှိပ်ပါ။",
-                step2_title: "၂။ အဝတ်နှင့် ဆပ်ပြာထည့်ပါ",
-                step2_desc: "အဝတ်များကို စက်ထဲထည့်ပြီး တံခါးကို လုံခြုံစွာပိတ်ပါ။",
-                step3_title: "၃။ QR / အကြွေစေ့ ငွေချေပါ",
-                step3_desc: "PromptPay QR Code စကင်န်ဖတ်ပါ သို့မဟုတ် ၁၀ ဘတ် အကြွေစေ့ထည့်ပါ။",
-                step4_title: "၄။ လျှော်ဖွပ်ပြီး အဝတ်ထုတ်ယူပါ",
-                step4_desc: "ရွှေရောင်ပြောင်းပါက အဝတ်ထုတ်ယူနိုင်ပါပြီ။",
-                guide_pro_title: "💡 အကြံပြုချက်",
-                guide_pro_desc: "• အဝတ်များ သန့်ရှင်းစေရန် စက်အပေါ်ပိုင်းတွင် နေရာအနည်းငယ် ချန်ထားပါ။",
-                room_hint: "စတင်အသုံးပြုရန် အစိမ်းရောင် 3D စက်ကို နှိပ်ပါ",
-                news_heading: "Kasem Bundit University သတင်းနှင့် ကြေညာချက်များ",
-                btn_back_home_short: "← ပင်မစာမျက်နှာ",
-                control_heading: "EASY WASH KBU 3D အဝတ်လျှော်စက် ရွေးချယ်ပါ",
-                footer_support: "အကူအညီလိုအပ်ပါက ဖုန်းခေါ်ဆိုရန်:",
+                nav_home: "🏠 ပင်မစာမျက်နှာ",
+                nav_control: "🧊 စက်များ (၆)",
+                hero_badge: "၂၄ နာရီ • KBU • ဘာသာစကား ၃ မျိုး",
+                hero_title: "သန့်ရှင်း မြန်ဆန်",
+                hero_sub: "10 kg (40฿) • 14 kg (50฿) • 18 kg (60฿) — QR / အကြွေစေ့",
+                stat_avail: "အသုံးပြုနိုင်",
+                stat_run: "လျှော်နေသည်",
+                stat_fin: "ပြီးပါပြီ",
+                btn_go_wash: "3D စက်ရွေးချယ်ရန် နှိပ်ပါ",
+                btn_view_full: "စက် ၆ လုံး အခြေအနေကြည့်ရန် →",
+                full_title: "စက် ၆ လုံးလုံး ပြည့်နေပါသည်!",
+                full_next_label: "အမြန်ဆုံးပြီးမည့်စက်:",
+                full_done_label: "ပြီးပါပြီ (ထုတ်ယူရန်):",
+                full_eta: "ပြီးချိန်",
+                w_card_title: "ရာသီဥတု: နေသာ / မိုး ၃၅%",
+                w_card_tip: "💡 အဝတ်လျှော်နိုင် • အမိုးအောက်လှန်းပါ",
+                guide_short_title: "📖 အသုံးပြုနည်း ၄ ဆင့်",
+                g1: "အစိမ်းစက်ရွေး",
+                g2: "အဝတ်+ဆပ်ပြာ",
+                g3: "QR/အကြွေစေ့",
+                g4: "အဝတ်ထုတ်ပါ",
+                news_box_title: "KBU သတင်းများ",
+                btn_all_news: "အားလုံး (၅) →",
+                btn_back: "← ပင်မ",
+                ctrl_title: "3D အဝတ်လျှော်စက် (၆ လုံး)",
+                btn_guide: "လမ်းညွှန်",
                 machine_prefix: "စက်",
-                unit_kg: "ကီလို",
+                unit_kg: "kg",
                 unit_min: "မိနစ်",
-                unit_baht: "ဘတ်",
-                label_capacity: "ပမာဏ:",
-                label_duration: "ကြာချိန်:",
-                label_total: "ကျသင့်ငွေ",
-                tab_qr: "QR Code စကင်န်ဖတ်ရန်",
-                tab_coin: "အကြွေစေ့ထည့်ရန်",
-                qr_instruction: "ဘဏ်အက်ပ်ဖြင့် စကင်န်ဖတ်ပါ။ စက်အလိုအလျောက် စတင်ပါမည်။",
-                btn_confirm_qr: "✅ ငွေပေးချေပြီးကြောင်း အတည်ပြုမည်",
-                coin_inserted_label: "ထည့်သွင်းပြီးသော ငွေပမာဏ",
-                btn_insert_coin: "🪙 ၁၀ ဘတ် အကြွေစေ့ ထည့်မည်",
-                coin_note: "၁၀ ဘတ် အကြွေစေ့သာ လက်ခံပါသည်",
-                btn_use_machine: "ရွေးချယ်မည်",
-                btn_remaining: "ကျန်ချိန်",
-                btn_collect: "အဝတ်ထုတ်ယူမည်",
-                btn_read_more: "အသေးစိတ်ဖတ်ရန် →",
+                btn_select: "ရွေးမည်",
+                btn_collect: "ထုတ်ယူမည်",
+                tab_qr: "📱 QR Code",
+                tab_coin: "🪙 အကြွေစေ့",
+                btn_pay_done: "✅ ငွေချေပြီး (စတင်မည်)",
+                btn_insert_coin: "🪙 ၁၀ ဘတ် ထည့်မည်",
+                ty_title: "ကျေးဇူးတင်ပါသည်!",
+                ty_rain_tip: "မိုး ၃၅% ရှိသည် အမိုးအောက်လှန်းပါ",
+                btn_ok: "အိုကေ",
                 btn_close: "ပိတ်မည်",
-                ty_title: "အသုံးပြုသည့်အတွက် ကျေးဇူးတင်ပါသည်!",
-                ty_subtitle: "ငွေပေးချေမှု အောင်မြင်ပါသည်။ အဝတ်လျှော်စက် အလိုအလျောက် စတင်နေပါပြီ။",
-                ty_machine_label: "ရွေးချယ်ထားသောစက်",
-                ty_paid_label: "ပေးချေပြီးငွေပမာဏ",
-                ty_time_label: "လျှော်ဖွပ်မည့်ကြာချိန်",
-                ty_weather_note: "ယနေ့ မိုးရွာနိုင်ခြေ ၃၅% ရှိပါသဖြင့် အမိုးအောက်တွင် အဝတ်လှန်းပါ။",
-                ty_btn_back: "3D ထိန်းချုပ်မှုစာမျက်နှာသို့ ပြန်သွားမည်",
-                ty_auto_redirect: "အလိုအလျောက် ပြန်သွားမည့်အချိန်",
-                ty_seconds: "စက္ကန့်"
+                guide_title: "📖 အသုံးပြုနည်း ၄ ဆင့်"
             }
         };
 
         const newsData = [
             {
-                id: 1,
                 image: "https://kbu.ac.th/wp-content/uploads/2025/02/%E0%B8%9E%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B2%E0%B8%97%E0%B8%9B%E0%B8%A3%E0%B8%B4%E0%B8%8D%E0%B8%8D%E0%B8%B2-D6-scaled.webp",
-                date: { th: "28 พ.ย. 2569", en: "28 Nov 2026", mm: "၂၈ နိုဝင်ဘာ ၂၀၂၆" },
-                tag: { th: "ข่าวประกาศ KBU", en: "KBU Announcement", mm: "KBU ကြေညာချက်" },
-                title: {
-                    th: "ประกาศที่ 65/2569 ขั้นตอนการดำเนินการในพิธีประสาทปริญญา ครั้งที่ 35",
-                    en: "Announcement 65/2026: 35th Commencement Ceremony Procedures",
-                    mm: "ကြေညာချက် ၆၅/၂၀၂၆: (၃၅) ကြိမ်မြောက် ဘွဲ့နှင်းသဘင် အခမ်းအနား အစီအစဉ်"
-                },
-                summary: {
-                    th: "มหาวิทยาลัยเกษมบัณฑิต แจ้งกำหนดการและขั้นตอนการซ้อมย่อย ซ้อมใหญ่ และวันพิธีประสาทปริญญา ครั้งที่ 35 ประจำปีการศึกษา 2568 ขอให้บัณฑิตตรวจสอบรายละเอียดและเตรียมความพร้อมตามกำหนด",
-                    en: "Kasem Bundit University announces the rehearsal schedules and official procedures for the 35th Commencement Ceremony (Academic Year 2025).",
-                    mm: "Kasem Bundit University ၏ (၃၅) ကြိမ်မြောက် ဘွဲ့နှင်းသဘင် အခမ်းအနား အစမ်းလေ့ကျင့်ရက်နှင့် လုပ်ငန်းစဉ်များကို ထုတ်ပြန်ကြေညာလိုက်ပါသည်။"
-                }
+                date: "28 พ.ย. 2569",
+                title: { th: "พิธีประสาทปริญญา ครั้งที่ 35 ม.เกษมบัณฑิต", en: "35th Commencement Ceremony KBU", mm: "(၃၅) ကြိမ်မြောက် ဘွဲ့နှင်းသဘင် KBU" }
             },
             {
-                id: 2,
                 image: "https://kbu.ac.th/wp-content/uploads/2026/08/778835596_1818143349598201_5317669388416901961_n.webp",
-                date: { th: "7 ธ.ค. 2569", en: "7 Dec 2026", mm: "၇ ဒီဇင်ဘာ ၂၀၂၆" },
-                tag: { th: "KBU Proud", en: "KBU Proud", mm: "KBU ဂုဏ်ယူဖွယ်" },
-                title: {
-                    th: "รุ่นพี่นิเทศเกษม “โจ๊ก ไอศกรีม” คว้ารางวัล KIB Awards 2026 ที่เกาหลีใต้",
-                    en: "KBU Communication Arts Alumni Wins KIB Awards 2026 in South Korea",
-                    mm: "KBU ကျောင်းသားဟောင်း တောင်ကိုရီးယားနိုင်ငံတွင် KIB Awards 2026 ဆုရရှိ"
-                },
-                summary: {
-                    th: "จากไวรัลไทยสู่ไอคอนระดับสากล ศิษย์เก่าคณะนิเทศศาสตร์ มหาวิทยาลัยเกษมบัณฑิต สร้างชื่อเสียงคว้ารางวัลระดับนานาชาติ KIB Awards 2026 ณ ประเทศเกาหลีใต้",
-                    en: "From a Thai viral sensation to an international icon, KBU Faculty of Communication Arts alumni proudly won the KIB Awards 2026 in South Korea.",
-                    mm: "KBU ဆက်သွယ်ရေးအနုပညာမဟာဌာန ကျောင်းသားဟောင်းသည် တောင်ကိုရီးယားနိုင်ငံတွင် ကျင်းပသော KIB Awards 2026 ဆုကို ဆွတ်ခူးရရှိခဲ့ပါသည်။"
-                }
+                date: "7 ธ.ค. 2569",
+                title: { th: "ศิษย์เก่านิเทศ KBU คว้ารางวัล KIB Awards 2026 เกาหลีใต้", en: "KBU Alumni Wins KIB Awards 2026 in Korea", mm: "KBU ကျောင်းသားဟောင်း KIB Awards 2026 ဆုရရှိ" }
             },
             {
-                id: 3,
                 image: "https://kbu.ac.th/wp-content/uploads/2026/05/684306050_1396574179165967_9060167313285775034_n.webp",
-                date: { th: "8 ธ.ค. 2569", en: "8 Dec 2026", mm: "၈ ဒီဇင်ဘာ ၂၀၂၆" },
-                tag: { th: "KBU News", en: "KBU News", mm: "KBU သတင်း" },
-                title: {
-                    th: "HUG&HEART@kasem เสริมภูมิคุ้มกันนักศึกษา “รู้เท่าทัน ป้องกันได้”",
-                    en: "HUG&HEART@kasem Student Wellness & Awareness Campaign",
-                    mm: "HUG&HEART@kasem ကျောင်းသားများ ကျန်းမာရေး အသိပညာပေး အစီအစဉ်"
-                },
-                summary: {
-                    th: "โครงการ HUG&HEART@kasem ร่วมกับสำนักวิชาศึกษาทั่วไป ม.เกษมบัณฑิต จัดกิจกรรมสร้างความรู้ความเข้าใจให้นักศึกษารู้เท่าทันและดูแลสุขภาพกายใจอย่างปลอดภัยในรั้วมหาวิทยาลัย",
-                    en: "HUG&HEART@kasem, in collaboration with the Office of General Education at KBU, organized a campus awareness activity promoting student well-being.",
-                    mm: "HUG&HEART@kasem နှင့် KBU အထွေထွေပညာရေးဌာနတို့ ပူးပေါင်း၍ ကျောင်းသားများ ကျန်းမာရေးဗဟုသုတ တိုးပွားစေရန် အသိပညာပေး လှုပ်ရှားမှု ပြုလုပ်ခဲ့ပါသည်။"
-                }
+                date: "8 ธ.ค. 2569",
+                title: { th: "โครงการ HUG&HEART@kasem เสริมภูมิคุ้มกันนักศึกษา", en: "HUG&HEART@kasem Student Wellness", mm: "HUG&HEART@kasem ကျောင်းသားကျန်းမာရေး" }
             },
             {
-                id: 4,
                 image: "https://kbu.ac.th/wp-content/uploads/2024/09/KBU-Society-2-scaled-1.webp",
-                date: { th: "9 ธ.ค. 2569", en: "9 Dec 2026", mm: "၉ ဒီဇင်ဘာ ၂၀၂၆" },
-                tag: { th: "KBU Campus", en: "KBU Campus", mm: "KBU ကျောင်းဝင်း" },
-                title: {
-                    th: "เปิดโลกกิจกรรมนักศึกษา KBU Society 2026 วิทยาเขตร่มเกล้า",
-                    en: "KBU Society 2026 Student Club Fair at Romklao Campus",
-                    mm: "ရွမ်ကလောင်နယ်မြေ KBU Society 2026 ကျောင်းသားလှုပ်ရှားမှုပွဲတော်"
-                },
-                summary: {
-                    th: "สโมสรนักศึกษา มหาวิทยาลัยเกษมบัณฑิต เปิดรับสมัครสมาชิกชมรมกว่า 30 ชมรม ทั้งด้านกีฬา ดนตรี จิตอาสา และนวัตกรรม ณ ลานกิจกรรม วิทยาเขตร่มเกล้า",
-                    en: "KBU Student Union opens registration for over 30 student clubs across sports, music, volunteering, and innovation at Romklao Campus.",
-                    mm: "KBU ကျောင်းသားသမဂ္ဂမှ အားကစား၊ ဂီတနှင့် ဆန်းသစ်တီထွင်မှု အသင်းအဖွဲ့ပေါင်း ၃၀ ကျော်အတွက် အသင်းဝင်သစ်များ ခေါ်ယူနေပါသည်။"
-                }
+                date: "9 ธ.ค. 2569",
+                title: { th: "เปิดรับสมัครชมรมนักศึกษา KBU Society 2026", en: "KBU Society 2026 Club Fair", mm: "KBU Society 2026 အသင်းဝင်သစ်ခေါ်ယူခြင်း" }
             },
             {
-                id: 5,
                 image: "https://kbu.ac.th/wp-content/uploads/2026/08/777882451_2190835871484997_4107696250437227286_n.webp",
-                date: { th: "11 ธ.ค. 2569", en: "11 Dec 2026", mm: "၁၁ ဒီဇင်ဘာ ၂၀၂၆" },
-                tag: { th: "Smart Dorm KBU", en: "Smart Dorm KBU", mm: "Smart Dorm KBU" },
-                title: {
-                    th: "เปิดให้บริการตู้ซักผ้าอัจฉริยะ EASY WASH KBU ครบ 6 เครื่อง ตลอด 24 ชม.",
-                    en: "EASY WASH KBU Smart Laundry Kiosk Officially Opens 24/7",
-                    mm: "EASY WASH KBU စမတ်အဝတ်လျှော်စက် ၆ လုံး ၂၄ နာရီ ဝန်ဆောင်မှုစတင်"
-                },
-                summary: {
-                    th: "ยกระดับคุณภาพชีวิตนักศึกษาหอพัก ม.เกษมบัณฑิต ด้วยระบบซักผ้าอัจฉริยะ 3 ภาษา (ไทย-อังกฤษ-เมียนมา) เช็กสถานะเครื่องว่างและสภาพอากาศได้ทันที",
-                    en: "Upgrading student dormitory life at KBU with a 3-language smart laundry system (TH-EN-MM) featuring live washer status and weather advisories.",
-                    mm: "KBU အဆောင်နေကျောင်းသားများအတွက် ဘာသာစကား ၃ မျိုးပါဝင်သော EASY WASH KBU စမတ်အဝတ်လျှော်စနစ်ကို ၂၄ နာရီ စတင်ဖွင့်လှစ်လိုက်ပါပြီ။"
-                }
+                date: "12 ธ.ค. 2569",
+                title: { th: "เปิดให้บริการตู้ซักผ้า 3D EASY WASH KBU 24 ชม.", en: "EASY WASH KBU 3D Kiosk Opens 24/7", mm: "EASY WASH KBU ၂၄ နာရီ ဝန်ဆောင်မှုစတင်" }
             }
         ];
 
@@ -981,7 +646,29 @@
         let totalRevenue = 50;
         let selectedMachineId = null;
         let currentInsertedCoins = 0;
-        let thankYouTimer = null;
+        let tyTimer = null;
+
+        function navigateTo(page) {
+            const home = document.getElementById('page-home');
+            const ctrl = document.getElementById('page-control');
+            const navHome = document.getElementById('nav-home');
+            const navCtrl = document.getElementById('nav-control');
+
+            const activeCls = "kiosk-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-sm";
+            const inactiveCls = "kiosk-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900";
+
+            if (page === 'home') {
+                home.classList.remove('hidden');
+                ctrl.classList.add('hidden');
+                navHome.className = activeCls;
+                navCtrl.className = inactiveCls;
+            } else {
+                home.classList.add('hidden');
+                ctrl.classList.remove('hidden');
+                navCtrl.className = activeCls;
+                navHome.className = inactiveCls;
+            }
+        }
 
         function set3DView(mode) {
             const grid = document.getElementById('machines-grid');
@@ -991,44 +678,27 @@
             if (mode === 'iso') {
                 grid.classList.remove('mode-front');
                 grid.classList.add('mode-iso');
-                btnIso.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-orange-400 shadow-sm";
-                btnFront.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-600 hover:text-slate-900";
+                btnIso.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-orange-400";
+                btnFront.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-500";
             } else {
                 grid.classList.remove('mode-iso');
                 grid.classList.add('mode-front');
-                btnFront.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-orange-400 shadow-sm";
-                btnIso.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-600 hover:text-slate-900";
+                btnFront.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-orange-400";
+                btnIso.className = "kiosk-btn px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-500";
             }
-        }
-
-        function openGuideModal() {
-            const modal = document.getElementById('guide-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-        function closeGuideModal() {
-            const modal = document.getElementById('guide-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
         }
 
         function setLanguage(lang) {
             currentLang = lang;
-
             ['th', 'en', 'mm'].forEach(l => {
-                const btn = document.getElementById(`lang-${l}`);
-                if (l === lang) {
-                    btn.className = "kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black bg-white text-orange-600 shadow-sm";
-                } else {
-                    btn.className = "kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black text-slate-500 hover:text-slate-900";
-                }
+                document.getElementById(`lang-${l}`).className = l === lang
+                    ? "kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black bg-white text-orange-600 shadow-sm"
+                    : "kiosk-btn px-2.5 py-1 rounded-lg text-xs font-black text-slate-500";
             });
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (translations[lang][key]) {
-                    el.innerText = translations[lang][key];
-                }
+                if (translations[lang][key]) el.innerText = translations[lang][key];
             });
 
             renderNews();
@@ -1036,104 +706,39 @@
         }
 
         function renderNews() {
-            const newsGrid = document.getElementById('news-grid');
-            const t = translations[currentLang];
-            newsGrid.innerHTML = '';
+            const preview = document.getElementById('home-news-preview');
+            const allList = document.getElementById('all-news-list');
+            preview.innerHTML = '';
+            allList.innerHTML = '';
 
-            newsData.forEach((item, index) => {
-                const colSpanClass = index < 3 ? 'lg:col-span-2' : 'lg:col-span-3';
-                newsGrid.innerHTML += `
-                    <div onclick="openNewsModal(${item.id})" class="${colSpanClass} kiosk-btn bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-orange-400 shadow-sm cursor-pointer flex flex-col justify-between group">
-                        <div>
-                            <div class="relative h-40 w-full overflow-hidden bg-slate-100">
-                                <img src="${item.image}" alt="${item.title[currentLang]}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-2.5 left-2.5 text-[10px] font-extrabold bg-orange-500 text-white px-2.5 py-0.5 rounded-full">
-                                    ${item.tag[currentLang]}
-                                </span>
-                                <span class="absolute bottom-2 right-2.5 text-[10px] font-bold text-white bg-slate-900/75 px-2 py-0.5 rounded-md">
-                                    ${item.date[currentLang]}
-                                </span>
-                            </div>
-                            <div class="p-4 pb-2">
-                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-orange-600 transition mb-1.5 line-clamp-2">
-                                    ${item.title[currentLang]}
-                                </h3>
-                                <p class="text-xs text-slate-500 line-clamp-2">
-                                    ${item.summary[currentLang]}
-                                </p>
+            newsData.forEach((item, idx) => {
+                if (idx < 2) {
+                    preview.innerHTML += `
+                        <div onclick="openModal('news-modal')" class="flex items-center gap-2.5 bg-slate-50 hover:bg-orange-50/60 p-2 rounded-xl border border-slate-100 cursor-pointer transition">
+                            <img src="${item.image}" class="w-12 h-10 rounded-lg object-cover shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-extrabold text-orange-500">${item.date}</p>
+                                <h4 class="text-xs font-black text-slate-800 truncate">${item.title[currentLang]}</h4>
                             </div>
                         </div>
-                        <div class="px-4 pb-3.5 pt-2">
-                            <div class="pt-2 border-t border-slate-100 text-[11px] font-extrabold text-orange-500 flex items-center justify-between">
-                                <span>${t.btn_read_more}</span>
-                                <span>↗</span>
-                            </div>
+                    `;
+                }
+                allList.innerHTML += `
+                    <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
+                        <img src="${item.image}" class="w-20 h-14 rounded-xl object-cover shrink-0">
+                        <div>
+                            <span class="text-[10px] font-extrabold text-orange-500">${item.date}</span>
+                            <h4 class="text-xs sm:text-sm font-black text-slate-900 leading-snug">${item.title[currentLang]}</h4>
                         </div>
                     </div>
                 `;
             });
         }
 
-        function openNewsModal(id) {
-            const item = newsData.find(n => n.id === id);
-            if (!item) return;
-            document.getElementById('news-modal-img').src = item.image;
-            document.getElementById('news-modal-tag').innerText = item.tag[currentLang];
-            document.getElementById('news-modal-title').innerText = item.title[currentLang];
-            document.getElementById('news-modal-date').innerText = item.date[currentLang];
-            document.getElementById('news-modal-content').innerText = item.summary[currentLang];
-
-            const modal = document.getElementById('news-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeNewsModal() {
-            const modal = document.getElementById('news-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function navigateTo(page) {
-            if (thankYouTimer) {
-                clearInterval(thankYouTimer);
-                thankYouTimer = null;
-            }
-
-            const pageHome = document.getElementById('page-home');
-            const pageControl = document.getElementById('page-control');
-            const pageThankYou = document.getElementById('page-thankyou');
-            const navHome = document.getElementById('nav-home');
-            const navControl = document.getElementById('nav-control');
-
-            pageHome.classList.add('hidden');
-            pageControl.classList.add('hidden');
-            pageThankYou.classList.add('hidden');
-
-            const activeNavClass = "kiosk-btn text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-orange-600 px-3.5 sm:px-4 py-2 rounded-xl shadow-sm";
-            const inactiveNavClass = "kiosk-btn text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-orange-50 hover:text-orange-600 px-3.5 sm:px-4 py-2 rounded-xl";
-
-            if (page === 'home') {
-                pageHome.classList.remove('hidden');
-                navHome.className = activeNavClass;
-                navControl.className = inactiveNavClass;
-            } else if (page === 'control') {
-                pageControl.classList.remove('hidden');
-                navControl.className = activeNavClass;
-                navHome.className = inactiveNavClass;
-            } else if (page === 'thankyou') {
-                pageThankYou.classList.remove('hidden');
-                navControl.className = activeNavClass;
-                navHome.className = inactiveNavClass;
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
         function updateClock() {
             const now = new Date();
-            const timeStr = now.toLocaleTimeString('th-TH');
-            const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
-            document.getElementById('kiosk-clock').innerText = `${dateStr} | ${timeStr}`;
+            const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('kiosk-clock').innerText = `${timeStr} • KBU ROMKLAO`;
         }
         setInterval(updateClock, 1000);
         updateClock();
@@ -1144,256 +749,236 @@
             return `${m}:${s}`;
         }
 
-        // ========================================================
-        // วาดตู้ซักผ้า 3 มิติสมจริง (Photorealistic 3D Cabinet)
-        // ========================================================
+        function getFinishClock(remainingSeconds) {
+            const d = new Date(Date.now() + remainingSeconds * 1000);
+            return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // แจ้งเตือนในหน้าแรกเมื่อเครื่องเต็มทั้ง 6 เครื่อง พร้อมเวลาเสร็จเร็วที่สุด
+        function updateHomeFullAlert(countAvail) {
+            const alertBox = document.getElementById('home-full-alert');
+            const ctaBtn = document.getElementById('home-cta-btn');
+            const ctaText = document.getElementById('home-cta-text');
+            const t = translations[currentLang];
+
+            if (countAvail === 0) {
+                alertBox.classList.remove('hidden');
+                const running = machines.filter(m => m.status === 'running').sort((a, b) => a.remainingSeconds - b.remainingSeconds);
+                const finished = machines.filter(m => m.status === 'finished');
+
+                if (running.length > 0) {
+                    const f = running[0];
+                    alertBox.innerHTML = `
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                                    <p class="text-xs sm:text-sm font-black">${t.full_title}</p>
+                                </div>
+                                <p class="text-xs font-bold text-amber-100 mt-1">
+                                    ${t.full_next_label} <span class="text-white font-black">${t.machine_prefix} ${f.id} (${f.capacity}${t.unit_kg})</span>
+                                    • ${t.full_eta} ${getFinishClock(f.remainingSeconds)}
+                                </p>
+                            </div>
+                            <div class="bg-slate-900/90 text-orange-300 px-3 py-1.5 rounded-xl font-mono font-black text-base sm:text-lg shrink-0">
+                                ${formatTime(f.remainingSeconds)}
+                            </div>
+                        </div>
+                    `;
+                } else if (finished.length > 0) {
+                    const d = finished[0];
+                    alertBox.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs sm:text-sm font-black">${t.full_title}</p>
+                            <span class="bg-slate-900 text-amber-300 text-xs font-black px-3 py-1 rounded-xl">
+                                ✨ ${t.full_done_label} 0${d.id}
+                            </span>
+                        </div>
+                    `;
+                }
+
+                ctaBtn.className = "kiosk-btn w-full py-3.5 px-6 rounded-2xl bg-slate-900 text-white font-black text-sm sm:text-base shadow-md flex items-center justify-center gap-2";
+                ctaText.innerText = t.btn_view_full;
+            } else {
+                alertBox.classList.add('hidden');
+                ctaBtn.className = "kiosk-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-black text-base sm:text-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-3 group";
+                ctaText.innerText = t.btn_go_wash;
+            }
+        }
+
         function renderMachines() {
             const grid = document.getElementById('machines-grid');
             const t = translations[currentLang];
             grid.innerHTML = '';
 
-            let countAvailable = 0;
-            let countRunning = 0;
-            let countFinished = 0;
+            let countAvail = 0, countRun = 0, countFin = 0;
 
             machines.forEach(m => {
-                if (m.status === 'available') countAvailable++;
-                if (m.status === 'running') countRunning++;
-                if (m.status === 'finished') countFinished++;
+                if (m.status === 'available') countAvail++;
+                if (m.status === 'running') countRun++;
+                if (m.status === 'finished') countFin++;
 
-                let ledColor = '';
-                let bezelGlow = '';
-                let drumContent = '';
-                let lcdDisplay = '';
-                let actionArea = '';
-                let tapHandler = '';
+                let ledClass = '', ringClass = '', drumHTML = '', lcdHTML = '', btnHTML = '', tapAttr = '';
 
                 if (m.status === 'available') {
-                    ledColor = 'bg-emerald-400 shadow-[0_0_10px_#34d399]';
-                    bezelGlow = 'ring-2 ring-emerald-400/70';
-                    drumContent = `
-                        <div class="w-full h-full drum-steel-pattern flex flex-col items-center justify-center relative">
-                            <div class="w-16 h-16 rounded-full border border-dashed border-slate-500/70 flex items-center justify-center bg-slate-900/50">
-                                <span class="text-[10px] font-black tracking-widest text-emerald-400">READY</span>
-                            </div>
-                        </div>`;
-                    lcdDisplay = `
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-emerald-400 font-black">● ${t.stat_available}</span>
-                            <span class="text-white font-black text-xs">${m.price} ฿</span>
-                        </div>`;
-                    actionArea = `
-                        <button onclick="openPaymentModal(${m.id})" class="kiosk-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-xs sm:text-sm shadow-md shadow-orange-500/25 flex items-center justify-center gap-2">
-                            <span>${t.btn_use_machine}</span>
-                            <span class="bg-white/20 px-2 py-0.5 rounded text-[11px]">${m.price} ฿</span>
+                    ledClass = 'bg-emerald-400 shadow-[0_0_10px_#34d399]';
+                    ringClass = 'ring-2 ring-emerald-400/80';
+                    drumHTML = `<span class="text-xs font-black tracking-widest text-emerald-400 bg-slate-900/80 px-3 py-1 rounded-full border border-emerald-500/40">READY</span>`;
+                    lcdHTML = `
+                        <span class="text-emerald-400 font-black text-xs">● ${t.stat_avail}</span>
+                        <span class="text-white font-black text-sm">${m.price}฿</span>`;
+                    btnHTML = `
+                        <button onclick="openPaymentModal(${m.id})" class="kiosk-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black text-sm shadow-md shadow-orange-500/25 flex items-center justify-center gap-2">
+                            <span>${t.btn_select}</span>
+                            <span class="bg-white/20 px-2 py-0.5 rounded text-xs">${m.price}฿</span>
                         </button>`;
-                    tapHandler = `onclick="openPaymentModal(${m.id})" class="cursor-pointer"`;
+                    tapAttr = `onclick="openPaymentModal(${m.id})" class="cursor-pointer"`;
                 } else if (m.status === 'running') {
-                    const percentDone = Math.min(100, Math.max(10, Math.round(((m.totalSeconds - m.remainingSeconds) / m.totalSeconds) * 100)));
-                    ledColor = 'bg-orange-500 shadow-[0_0_12px_#f97316] animate-ping';
-                    bezelGlow = 'ring-2 ring-orange-500';
-                    // ภายในถังซักมองเห็นเสื้อผ้าและฟองสบู่หมุน 3D
-                    drumContent = `
-                        <div class="w-full h-full drum-steel-pattern relative flex items-center justify-center">
-                            <!-- ระดับน้ำและฟองสบู่กระเพื่อม -->
-                            <div class="animate-water absolute -bottom-3 -left-3 -right-3 h-16 bg-gradient-to-t from-orange-500/80 via-amber-400/60 to-white/40 rounded-t-full blur-[1px]"></div>
-                            <!-- เสื้อผ้าและฟองหมุนวน 360 องศา -->
-                            <div class="animate-tumble relative z-10 w-20 h-20 rounded-full border-2 border-dashed border-white/40 flex items-center justify-center">
-                                <span class="absolute -top-1 left-3 text-base">👕</span>
-                                <span class="absolute bottom-0 right-2 text-base">👖</span>
-                                <span class="text-xl">🫧</span>
-                            </div>
+                    const pct = Math.min(100, Math.max(10, Math.round(((m.totalSeconds - m.remainingSeconds) / m.totalSeconds) * 100)));
+                    ledClass = 'bg-orange-500 animate-ping';
+                    ringClass = 'ring-2 ring-orange-500';
+                    drumHTML = `
+                        <div class="animate-water absolute -bottom-3 -left-3 -right-3 h-14 bg-gradient-to-t from-orange-500/80 via-amber-400/60 to-white/30 rounded-t-full"></div>
+                        <div class="animate-tumble relative z-10 w-16 h-16 rounded-full border-2 border-dashed border-white/40 flex items-center justify-center">
+                            <span class="text-2xl">🫧</span>
                         </div>`;
-                    lcdDisplay = `
-                        <div class="space-y-1">
-                            <div class="flex items-center justify-between text-[11px]">
-                                <span class="text-orange-400 font-black">● ${t.stat_running}</span>
-                                <span class="text-white font-black font-mono text-xs">${formatTime(m.remainingSeconds)}</span>
-                            </div>
-                            <div class="w-full bg-slate-700 h-1 rounded-full overflow-hidden">
-                                <div class="bg-gradient-to-r from-orange-500 to-amber-400 h-full transition-all duration-500" style="width: ${percentDone}%"></div>
-                            </div>
+                    lcdHTML = `
+                        <span class="text-orange-400 font-black text-xs">● ${t.stat_run}</span>
+                        <span class="text-white font-black font-mono text-sm">${formatTime(m.remainingSeconds)}</span>`;
+                    btnHTML = `
+                        <div class="w-full py-2.5 rounded-xl bg-slate-900 text-orange-400 font-black font-mono text-sm text-center relative overflow-hidden">
+                            <div class="absolute inset-y-0 left-0 bg-orange-500/20" style="width:${pct}%"></div>
+                            <span class="relative z-10">⏳ ${formatTime(m.remainingSeconds)}</span>
                         </div>`;
-                    actionArea = `
-                        <div class="w-full py-2.5 rounded-xl bg-slate-900 text-orange-400 font-black text-xs sm:text-sm text-center tracking-wider border border-slate-700">
-                            ${t.btn_remaining} ${formatTime(m.remainingSeconds)}
-                        </div>`;
-                    tapHandler = ``;
                 } else if (m.status === 'finished') {
-                    ledColor = 'bg-amber-400 shadow-[0_0_12px_#fbbf24]';
-                    bezelGlow = 'ring-2 ring-amber-400';
-                    drumContent = `
-                        <div class="w-full h-full drum-steel-pattern flex flex-col items-center justify-center bg-amber-500/15">
-                            <span class="text-2xl">✨</span>
-                            <span class="text-[10px] font-black text-amber-300 tracking-widest uppercase mt-0.5">DONE</span>
-                        </div>`;
-                    lcdDisplay = `
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-amber-400 font-black">✨ ${t.stat_finished}</span>
-                            <span class="text-slate-300 font-bold">00:00</span>
-                        </div>`;
-                    actionArea = `
-                        <button onclick="collectClothes(${m.id})" class="kiosk-btn w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs sm:text-sm border border-slate-700">
+                    ledClass = 'bg-amber-400 shadow-[0_0_10px_#fbbf24]';
+                    ringClass = 'ring-2 ring-amber-400';
+                    drumHTML = `<span class="text-2xl">✨</span>`;
+                    lcdHTML = `
+                        <span class="text-amber-400 font-black text-xs">✨ ${t.stat_fin}</span>
+                        <span class="text-slate-400 font-mono text-xs">00:00</span>`;
+                    btnHTML = `
+                        <button onclick="collectClothes(${m.id})" class="kiosk-btn w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm shadow-sm">
                             ${t.btn_collect}
                         </button>`;
-                    tapHandler = `onclick="collectClothes(${m.id})" class="cursor-pointer"`;
+                    tapAttr = `onclick="collectClothes(${m.id})" class="cursor-pointer"`;
                 }
 
                 grid.innerHTML += `
-                    <div class="washer-unit-3d pt-2 pr-2">
-                        <!-- 3D Top Surface & Side Depth Panel -->
+                    <div class="washer-unit-3d pt-1.5 pr-1.5">
                         <div class="cabinet-top"></div>
                         <div class="cabinet-side"></div>
 
-                        <!-- Main 3D Cabinet Body -->
                         <div class="cabinet-front p-3.5">
-                            
-                            <!-- Top Control Panel: Detergent Drawer (Left) + LED Console (Right) -->
-                            <div class="grid grid-cols-12 gap-2 mb-3">
-                                <!-- ลิ้นชักใส่น้ำยาซักผ้า 3D -->
-                                <div class="col-span-4 bg-gradient-to-b from-slate-100 to-slate-200 rounded-xl p-2 border border-slate-300/80 shadow-inner flex flex-col justify-between">
-                                    <div class="flex justify-between items-center">
-                                        <span class="text-[9px] font-black text-slate-400 tracking-tighter">SOAP</span>
-                                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                            <div class="bg-slate-900 rounded-xl p-2.5 mb-2.5 shadow-sm">
+                                <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5 mb-1.5">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full ${ledClass}"></span>
+                                        <span class="text-white font-black text-sm">0${m.id}</span>
                                     </div>
-                                    <!-- มือจับลิ้นชักเว้า 3D -->
-                                    <div class="h-2.5 bg-slate-300/90 rounded-full shadow-inner mt-1.5 border-b border-white"></div>
+                                    <span class="text-[11px] font-black text-orange-300 bg-white/10 px-2 py-0.5 rounded-md">
+                                        ${m.capacity} ${t.unit_kg}
+                                    </span>
                                 </div>
-
-                                <!-- หน้าจอแสดงผลดิจิทัล LED -->
-                                <div class="col-span-8 bg-gradient-to-b from-slate-900 to-slate-800 rounded-xl p-2 border border-slate-700 shadow-md">
-                                    <div class="flex items-center justify-between border-b border-slate-700/80 pb-1 mb-1">
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="w-2 h-2 rounded-full ${ledColor}"></span>
-                                            <span class="text-white font-black text-xs">0${m.id} • ${t.machine_prefix} ${m.id}</span>
-                                        </div>
-                                        <span class="text-[10px] font-extrabold text-orange-300 bg-white/10 px-1.5 py-0.2 rounded">
-                                            ${m.capacity}${t.unit_kg}
-                                        </span>
-                                    </div>
-                                    ${lcdDisplay}
+                                <div class="flex items-center justify-between">
+                                    ${lcdHTML}
                                 </div>
                             </div>
 
-                            <!-- Center 3D Metallic Porthole Door -->
-                            <div ${tapHandler}>
-                                <div class="door-bezel-3d ${bezelGlow} w-32 h-32 sm:w-36 sm:h-36 mx-auto my-2.5 rounded-full p-3 flex items-center justify-center relative transition-all">
-                                    <!-- บานพับประตูด้านซ้าย 3D -->
-                                    <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-1.5 h-9 rounded-l bg-slate-600 shadow"></div>
-                                    <!-- มือจับเปิดประตูด้านขวา 3D -->
-                                    <div class="absolute right-1 top-1/2 -translate-y-1/2 w-2 h-9 rounded-full bg-gradient-to-b from-orange-400 to-orange-600 shadow-md z-30"></div>
-                                    
-                                    <!-- กระจกถังซักเว้าลึก -->
+                            <div ${tapAttr}>
+                                <div class="door-bezel-3d ${ringClass} w-28 h-28 sm:w-32 sm:h-32 mx-auto my-2 rounded-full p-2.5 flex items-center justify-center relative">
+                                    <div class="absolute right-1 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-full bg-orange-500 z-30"></div>
                                     <div class="drum-glass-3d w-full h-full rounded-full flex items-center justify-center">
-                                        ${drumContent}
+                                        ${drumHTML}
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Bottom Kickplate & Action Button -->
-                            <div class="mt-2.5 pt-2.5 border-t border-slate-200/80">
-                                ${actionArea}
+                            <div class="mt-2.5">
+                                ${btnHTML}
                             </div>
                         </div>
-
-                        <!-- ขาตั้งตู้ซักผ้า 3D และเงาตกกระทบพื้น -->
-                        <div class="flex justify-between px-6 -mt-0.5">
-                            <div class="w-4 h-1.5 bg-slate-800 rounded-b"></div>
-                            <div class="w-4 h-1.5 bg-slate-800 rounded-b"></div>
-                        </div>
-                        <div class="mx-4 h-2.5 bg-slate-900/20 blur-sm rounded-full"></div>
                     </div>
                 `;
             });
 
-            document.getElementById('home-stat-available').innerText = countAvailable;
-            document.getElementById('home-stat-running').innerText = countRunning;
-            document.getElementById('home-stat-finished').innerText = countFinished;
-            
-            const ctrlAvail = document.getElementById('ctrl-stat-avail');
-            if (ctrlAvail) {
-                ctrlAvail.innerText = countAvailable;
-                document.getElementById('ctrl-stat-run').innerText = countRunning;
-                document.getElementById('ctrl-stat-fin').innerText = countFinished;
-            }
-
+            document.getElementById('home-stat-avail').innerText = countAvail;
+            document.getElementById('home-stat-run').innerText = countRun;
+            document.getElementById('home-stat-fin').innerText = countFin;
             document.getElementById('header-revenue').innerText = totalRevenue;
             document.getElementById('admin-revenue').innerText = totalRevenue;
+
+            updateHomeFullAlert(countAvail);
         }
 
-        // นับเวลาถอยหลัง
         setInterval(() => {
-            let needRender = false;
+            let changed = false;
             machines.forEach(m => {
                 if (m.status === 'running') {
                     if (m.remainingSeconds > 0) {
                         m.remainingSeconds--;
-                        needRender = true;
+                        changed = true;
                     }
                     if (m.remainingSeconds <= 0) {
                         m.status = 'finished';
-                        needRender = true;
+                        changed = true;
                     }
                 }
             });
-            if (needRender) renderMachines();
+            if (changed) renderMachines();
         }, 1000);
 
-        // Payment Modal
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            if (id === 'thankyou-modal' && tyTimer) {
+                clearInterval(tyTimer);
+                tyTimer = null;
+            }
+        }
+
         function openPaymentModal(id) {
             selectedMachineId = id;
             currentInsertedCoins = 0;
             const m = machines.find(item => item.id === id);
             const t = translations[currentLang];
 
-            document.getElementById('modal-title').innerText = `EASY WASH KBU - ${t.machine_prefix} ${m.id}`;
-            document.getElementById('modal-capacity').innerText = `${m.capacity} ${t.unit_kg}`;
-            document.getElementById('modal-duration').innerText = `${m.durationMins} ${t.unit_min}`;
+            document.getElementById('modal-badge').innerText = `0${m.id}`;
+            document.getElementById('modal-title').innerText = `${t.machine_prefix} ${m.id}`;
+            document.getElementById('modal-specs').innerText = `${m.capacity} ${t.unit_kg} • ${m.durationMins} ${t.unit_min}`;
             document.getElementById('modal-price').innerText = m.price;
             document.getElementById('target-coins').innerText = m.price;
             document.getElementById('inserted-coins').innerText = '0';
 
             switchPaymentTab('qr');
-            const modal = document.getElementById('payment-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closePaymentModal() {
-            const modal = document.getElementById('payment-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            selectedMachineId = null;
+            openModal('payment-modal');
         }
 
         function switchPaymentTab(tab) {
-            const tabQr = document.getElementById('tab-qr');
-            const tabCoin = document.getElementById('tab-coin');
-            const viewQr = document.getElementById('view-qr');
-            const viewCoin = document.getElementById('view-coin');
-
-            if (tab === 'qr') {
-                tabQr.className = "kiosk-btn py-2 rounded-lg font-extrabold text-xs sm:text-sm bg-white shadow text-orange-600";
-                tabCoin.className = "kiosk-btn py-2 rounded-lg font-extrabold text-xs sm:text-sm text-slate-600";
-                viewQr.classList.remove('hidden');
-                viewCoin.classList.add('hidden');
-            } else {
-                tabCoin.className = "kiosk-btn py-2 rounded-lg font-extrabold text-xs sm:text-sm bg-white shadow text-orange-600";
-                tabQr.className = "kiosk-btn py-2 rounded-lg font-extrabold text-xs sm:text-sm text-slate-600";
-                viewCoin.classList.remove('hidden');
-                viewQr.classList.add('hidden');
-            }
+            const isQr = tab === 'qr';
+            document.getElementById('tab-qr').className = isQr
+                ? "kiosk-btn py-2.5 rounded-lg font-black text-xs sm:text-sm bg-white shadow text-orange-600"
+                : "kiosk-btn py-2.5 rounded-lg font-black text-xs sm:text-sm text-slate-600";
+            document.getElementById('tab-coin').className = !isQr
+                ? "kiosk-btn py-2.5 rounded-lg font-black text-xs sm:text-sm bg-white shadow text-orange-600"
+                : "kiosk-btn py-2.5 rounded-lg font-black text-xs sm:text-sm text-slate-600";
+            document.getElementById('view-qr').classList.toggle('hidden', !isQr);
+            document.getElementById('view-coin').classList.toggle('hidden', isQr);
         }
 
         function insertCoin(amount) {
             const m = machines.find(item => item.id === selectedMachineId);
             if (!m) return;
-
             currentInsertedCoins += amount;
             document.getElementById('inserted-coins').innerText = currentInsertedCoins;
-
             if (currentInsertedCoins >= m.price) {
-                setTimeout(() => confirmStartMachine(), 400);
+                setTimeout(() => confirmStartMachine(), 350);
             }
         }
 
@@ -1405,37 +990,20 @@
             m.remainingSeconds = m.totalSeconds;
             totalRevenue += m.price;
 
-            closePaymentModal();
+            closeModal('payment-modal');
             renderMachines();
-            showThankYouScreen(m);
-        }
 
-        function showThankYouScreen(machine) {
             const t = translations[currentLang];
-            document.getElementById('ty-machine-name').innerText = `${t.machine_prefix} ${machine.id} (${machine.capacity} ${t.unit_kg})`;
-            document.getElementById('ty-amount-paid').innerText = `${machine.price} ${t.unit_baht}`;
-            document.getElementById('ty-duration').innerText = `${machine.durationMins} ${t.unit_min}`;
+            document.getElementById('ty-summary').innerText = `0${m.id} (${m.capacity} ${t.unit_kg}) • ${m.durationMins} ${t.unit_min}`;
+            openModal('thankyou-modal');
 
-            navigateTo('thankyou');
-
-            let secondsLeft = 5;
-            document.getElementById('ty-countdown').innerText = secondsLeft;
-
-            thankYouTimer = setInterval(() => {
-                secondsLeft--;
-                document.getElementById('ty-countdown').innerText = secondsLeft;
-                if (secondsLeft <= 0) {
-                    finishThankYou();
-                }
+            let sec = 4;
+            document.getElementById('ty-countdown').innerText = sec;
+            tyTimer = setInterval(() => {
+                sec--;
+                document.getElementById('ty-countdown').innerText = sec;
+                if (sec <= 0) closeModal('thankyou-modal');
             }, 1000);
-        }
-
-        function finishThankYou() {
-            if (thankYouTimer) {
-                clearInterval(thankYouTimer);
-                thankYouTimer = null;
-            }
-            navigateTo('control');
         }
 
         function collectClothes(id) {
@@ -1447,25 +1015,24 @@
             }
         }
 
-        function openAdminModal() {
-            const modal = document.getElementById('admin-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAdminModal() {
-            const modal = document.getElementById('admin-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        function simulateAllFull() {
+            const times = [485, 1120, 1420, 1890, 2150, 2520];
+            machines.forEach((m, i) => {
+                if (m.status === 'available') {
+                    m.status = 'running';
+                    m.remainingSeconds = times[i] || 900;
+                }
+            });
+            closeModal('admin-modal');
+            renderMachines();
+            navigateTo('home');
         }
 
         function fastForwardTime() {
             machines.forEach(m => {
-                if (m.status === 'running' && m.remainingSeconds > 5) {
-                    m.remainingSeconds = 5;
-                }
+                if (m.status === 'running' && m.remainingSeconds > 5) m.remainingSeconds = 5;
             });
-            closeAdminModal();
+            closeModal('admin-modal');
             renderMachines();
         }
 
@@ -1474,7 +1041,7 @@
                 m.status = 'available';
                 m.remainingSeconds = 0;
             });
-            closeAdminModal();
+            closeModal('admin-modal');
             renderMachines();
         }
 
